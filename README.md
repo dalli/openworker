@@ -20,7 +20,7 @@ It runs on your machine and doesn't lock you into any model: bring your own API 
 [**⬇ Windows 10/11 (x64)**](https://download.openworker.com/windows)
 <sub>builds are not yet code-signed, so SmartScreen will warn; signing is in progress</sub>
 
-Open the app, add a model key (or point it at Ollama), and ask for something real.
+Open the app, add a model key or connect a local/self-hosted model server, and ask for something real.
 
 ## How it works
 
@@ -54,7 +54,7 @@ Under the hood:
 
 Model access is yours: pick a provider, paste your key, switch anytime. Supported out of the box:
 
-**OpenAI · Anthropic · Google Gemini · Inkling (Thinking Machines) · GLM (Z.ai) · DeepSeek · Kimi (Moonshot) · Qwen · MiniMax · Mistral · Grok (xAI)** - plus open-weight models via **Together** and **Fireworks**, and fully local models via **Ollama**.
+**OpenAI · Anthropic · Google Gemini · Inkling (Thinking Machines) · GLM (Z.ai) · DeepSeek · Kimi (Moonshot) · Qwen · MiniMax · Mistral · Grok (xAI)** - plus open-weight models via **Together** and **Fireworks**, fully local models via **Ollama**, and self-hosted OpenAI-compatible servers via **LM Studio, vLLM, SGLang**, or a custom endpoint.
 
 A curated model list marks what we've verified for tool-calling work. Adding any model string works at your own risk.
 

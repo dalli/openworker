@@ -87,6 +87,7 @@ export function ModelsTab() {
 
   const info = ps.info;
   const knownNames = ps.providers.map((p) => p.name);
+  const removableConnection = !!info?.configured && info.name !== "ollama";
 
   if (ps.sel === null) {
     return (
@@ -103,15 +104,15 @@ export function ModelsTab() {
         ps={ps}
         tp="set"
         footer={
-          ps.credentialed ? (
+          removableConnection ? (
             <button
               className="text-[12.5px] text-danger/80 hover:text-danger hover:underline underline-offset-2"
               data-testid="set-remove-key"
               onClick={() => {
-                if (window.confirm(`Remove the ${info?.title} key from this computer?`)) ps.removeKey();
+                if (window.confirm(`Remove the ${info?.title} connection from this computer?`)) ps.removeKey();
               }}
             >
-              Remove key…
+              Remove connection…
             </button>
           ) : null
         }

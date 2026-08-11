@@ -323,7 +323,9 @@ export function ProviderForm({
   const input =
     "w-full px-3 py-2 rounded-lg border bg-panel text-[13.5px] outline-none focus:border-accent";
   const fieldsAll = info?.fields || [];
-  const keyed = fieldsAll.some((x) => x.secret);
+  // Optional credentials on a keyless local provider must not hide its endpoint. `needs_key`
+  // represents the setup contract; `secret` only controls how an individual input is rendered.
+  const keyed = !!info?.needs_key;
   // Cloud providers declare a segmented auth-method choice; the selected method's
   // credential fields render inside a panel with its own Test & save footer.
   const choice = fieldsAll.find((f) => f.choices && f.choices.length);
@@ -499,13 +501,19 @@ export function ProviderForm({
       )}
       {info && !info.needs_key && (
         <p className="text-[11.5px] text-faint mt-2">
-          No API key needed — Ollama runs models on this computer.{" "}
-          <button
-            className="text-muted underline decoration-line underline-offset-2 hover:text-ink"
-            onClick={() => openExternal("https://ollama.com/download")}
-          >
-            Install Ollama ↗
-          </button>
+          {sel === "ollama" ? (
+            <>
+              No API key needed — Ollama runs models on this computer.{" "}
+              <button
+                className="text-muted underline decoration-line underline-offset-2 hover:text-ink"
+                onClick={() => openExternal("https://ollama.com/download")}
+              >
+                Install Ollama ↗
+              </button>
+            </>
+          ) : (
+            <>No API key needed unless this server is configured to require bearer authentication.</>
+          )}
         </p>
       )}
 
@@ -513,7 +521,7 @@ export function ProviderForm({
           with enough separation to read as its own advanced row — no explainer copy
           (owner calls 2026-07-18 + 2026-07-19). */}
       {(() => {
-        const keyed = (info?.fields || []).some((x) => x.secret);
+        const keyed = !!info?.needs_key;
         const ep = keyed ? (info?.fields || []).find((f) => f.key === "base_url") : undefined;
         if (!ep) return null;
         if (!ps.showEndpoint)

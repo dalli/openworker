@@ -174,3 +174,77 @@ def test_ollama_models_gated_on_liveness(tmp_path, monkeypatch):
 
     monkeypatch.setattr(SessionManager, "_ollama_alive", lambda self: True)
     assert "ollama:llama3.3" in manager.get_settings()["models"]
+
+
+def test_selfhosted_models_are_discovered_and_gated_on_liveness(tmp_path, monkeypatch):
+    """OpenAI-compatible local servers expose `/v1/models`, and stale custom models stay
+    out of the picker until their particular provider answers."""
+    from types import SimpleNamespace
+
+    from coworker.server.manager import SessionManager
+
+    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    manager = SessionManager(data_dir=tmp_path / "data")
+    assert manager.set_provider("vllm", {"base_url": "http://box:8000"})["ok"]
+
+    captured: dict = {}
+
+    def fake_get(url, **kwargs):
+        captured["url"] = url
+        captured.update(kwargs)
+        return SimpleNamespace(
+            status_code=200,
+            json=lambda: {"data": [{"id": "Qwen/Qwen3-Coder"}]},
+        )
+
+    monkeypatch.setattr("httpx.get", fake_get)
+    assert manager._selfhosted_models("vllm") == ["vllm:Qwen/Qwen3-Coder"]
+    assert manager._selfhosted_alive("vllm") is True
+    assert captured["url"] == "http://box:8000/v1/models"
+    assert "headers" not in captured
+
+    manager.add_model("vllm:Qwen/Qwen3-Coder")
+    monkeypatch.setattr(SessionManager, "_selfhosted_alive", lambda self, name: False)
+    assert "vllm:Qwen/Qwen3-Coder" not in manager.get_settings()["models"]
+
+    monkeypatch.setattr(SessionManager, "_selfhosted_alive", lambda self, name: True)
+    assert "vllm:Qwen/Qwen3-Coder" in manager.get_settings()["models"]
+
+
+def test_selfhosted_detect_persists_endpoint_and_selects_a_discovered_model(tmp_path, monkeypatch):
+    """A first successful keyless setup must leave a profile and a runnable default behind."""
+    from types import SimpleNamespace
+
+    from coworker.server.manager import SessionManager
+
+    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+
+    def fake_get(url, **kwargs):
+        return SimpleNamespace(
+            status_code=200,
+            json=lambda: {"data": [{"id": "Qwen/Qwen3-Coder"}]},
+        )
+
+    monkeypatch.setattr("httpx.get", fake_get)
+    manager = SessionManager(data_dir=tmp_path / "data")
+    result = manager.set_provider("vllm", {"base_url": "http://localhost:8000"})
+
+    assert result["ok"] is True
+    assert manager.secrets.get("provider:vllm")["base_url"] == "http://localhost:8000/v1"
+    assert manager.model == "vllm:Qwen/Qwen3-Coder"
+    assert manager.get_settings()["model_ready"] is True
+
+
+def test_selfhosted_setup_rejects_url_embedded_secrets_and_remote_http_bearer(tmp_path, monkeypatch):
+    from coworker.server.manager import SessionManager
+
+    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    manager = SessionManager(data_dir=tmp_path / "data")
+
+    bad_url = manager.set_provider("vllm", {"base_url": "https://u:p@box.example/v1"})
+    assert bad_url["ok"] is False and "credentials" in bad_url["error"]
+
+    bad_transport = manager.set_provider(
+        "vllm", {"base_url": "http://box.example:8000/v1", "api_key": "private"}
+    )
+    assert bad_transport["ok"] is False and "requires HTTPS" in bad_transport["error"]

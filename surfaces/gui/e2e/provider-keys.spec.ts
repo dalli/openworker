@@ -71,3 +71,14 @@ test("non-secret fields blur-save on a configured provider (ollama endpoint)", a
   await page.getByTestId("set-provider-ollama").click();
   await expect(page.getByTestId("set-field-base_url")).toHaveValue("http://127.0.0.1:9999");
 });
+
+test("a self-hosted OpenAI-compatible provider keeps its URL and optional token visible", async ({
+  page,
+}) => {
+  await openModels(page);
+  await page.getByTestId("set-provider-vllm").click();
+  await expect(page.getByTestId("set-field-base_url")).toHaveValue("http://localhost:8000/v1");
+  await expect(page.getByTestId("set-field-api_key")).toBeVisible();
+  await expect(page.getByTestId("set-endpoint-link")).toHaveCount(0);
+  await expect(page.getByText(/No API key needed unless this server/)).toBeVisible();
+});

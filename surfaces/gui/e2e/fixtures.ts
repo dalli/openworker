@@ -339,6 +339,9 @@ const PROVIDERS = [
   // ollama: keyless local provider — "configured" without proving anything runs; the
   // onboarding gallery shows "No key needed" and its form is endpoint + Detect (§39).
   { name: "ollama", title: "Ollama (local models)", needs_key: false, fields: [{ key: "base_url", label: "Endpoint", secret: false, required: false, help: "", placeholder: "http://127.0.0.1:11434", default: "http://127.0.0.1:11434" }], configured: true, values: {}, suggested_models: ["qwen3-coder:30b"], key_set_at: null, last_used_at: null },
+  // vLLM: a keyless OpenAI-compatible self-hosted server. Its optional bearer token must not
+  // hide the server URL — users need both fields visible during first-time setup.
+  { name: "vllm", title: "vLLM (self-hosted)", needs_key: false, blurb: "Connects to a vLLM OpenAI-compatible server you run yourself.", fields: [{ key: "base_url", label: "Server URL", secret: false, required: false, help: "OpenAI-compatible `/v1` endpoint.", placeholder: "http://localhost:8000/v1", default: "http://localhost:8000/v1" }, { key: "api_key", label: "Bearer API key (optional)", secret: true, required: false, help: "", placeholder: "Only if this server requires authentication" }], configured: true, values: {}, suggested_models: ["Qwen/Qwen3-Coder"], key_set_at: null, last_used_at: null },
 ];
 
 /** Install the API + WebSocket mocks on a page. Returns handles for assertions/seed data. */

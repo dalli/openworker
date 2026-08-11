@@ -91,6 +91,38 @@ def test_verify_ollama_uses_v1_models_no_key(monkeypatch):
     assert "headers" not in cap  # keyless
 
 
+def test_verify_selfhosted_uses_v1_models_without_a_placeholder_header(monkeypatch):
+    cap: dict = {}
+    _patch_get(monkeypatch, status=200, capture=cap)
+    assert verify_provider_key("lmstudio", base_url="http://localhost:1234") == {"ok": True}
+    assert cap["url"] == "http://localhost:1234/v1/models"
+    assert "headers" not in cap
+
+
+def test_verify_selfhosted_forwards_an_optional_bearer_key(monkeypatch):
+    cap: dict = {}
+    _patch_get(monkeypatch, status=200, capture=cap)
+    verify_provider_key("sglang", api_key="private-token", base_url="https://box.example:30000/v1/")
+    assert cap["url"] == "https://box.example:30000/v1/models"
+    assert cap["headers"] == {"Authorization": "Bearer private-token"}
+
+
+@pytest.mark.parametrize(
+    "base_url,api_key,fragment",
+    [
+        ("https://user:pass@box.example/v1", "", "credentials"),
+        ("https://box.example/v1?token=secret", "", "query parameters"),
+        ("http://box.example:8000/v1", "private-token", "requires HTTPS"),
+    ],
+)
+def test_verify_selfhosted_rejects_unsafe_endpoint_or_token_transport(
+    base_url, api_key, fragment
+):
+    result = verify_provider_key("vllm", api_key=api_key, base_url=base_url)
+    assert result["ok"] is False
+    assert fragment in result["error"]
+
+
 def test_verify_network_error_is_clean(monkeypatch):
     _patch_get(monkeypatch, raise_exc=ConnectionError("boom"))
     res = verify_provider_key("openai", api_key="sk-x")

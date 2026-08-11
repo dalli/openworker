@@ -80,6 +80,11 @@ from ..providers import (
     provider_descriptors,
     verify_provider_key,
 )
+from ..providers.registry import (
+    SELF_HOSTED_PROVIDER_NAMES,
+    _normalize_selfhosted_url,
+    _validated_selfhosted_url,
+)
 from ..secrets import SecretStore, state_dir
 from ..sessions import SessionRecord
 from ..skills import (
@@ -1572,10 +1577,13 @@ class SessionManager:
 
     def _suggested_models(self, name: str) -> list[str]:
         """Bare model-name suggestions for the 'add model' form (datalist), per provider.
-        Ollama → live `/api/tags` (best-effort); everyone else → the curated matrix,
-        topped up with the compat-vendor extras the matrix doesn't vouch for."""
+        Ollama → live `/api/tags`; self-hosted OpenAI-compatible servers → `/v1/models`
+        (both best-effort); everyone else → the curated matrix, topped up with the compat-vendor
+        extras the matrix doesn't vouch for."""
         if name == "ollama":
             return [m.split(":", 1)[-1] for m in self._ollama_models()]
+        if name in SELF_HOSTED_PROVIDER_NAMES:
+            return [m.split(":", 1)[-1] for m in self._selfhosted_models(name)]
         from ..providers.matrix import models_for_provider
 
         return list(
@@ -1607,6 +1615,22 @@ class SessionManager:
         missing = [f.label for f in d.fields if f.required and not profile.get(f.key)]
         if missing:
             return {"ok": False, "error": "missing: " + ", ".join(missing)}
+        if name in SELF_HOSTED_PROVIDER_NAMES:
+            default_url = next(
+                (f.default for f in d.fields if f.key == "base_url" and f.default),
+                "http://localhost:1234/v1",
+            )
+            try:
+                # Persist the normalized endpoint only after rejecting URL-embedded secrets and
+                # unsafe bearer-over-HTTP deployments. A successful Detect therefore leaves a
+                # complete profile for later discovery and router construction.
+                profile["base_url"] = _validated_selfhosted_url(
+                    profile.get("base_url"),
+                    default_url,
+                    api_key=(profile.get("api_key") or "").strip() or None,
+                )
+            except ValueError as exc:
+                return {"ok": False, "error": str(exc)}
         # A (re)pasted key stamps its save date — Settings shows "key added <date>" so stale
         # keys are visible. Endpoint-only saves keep the original stamp.
         if isinstance(fields.get("api_key"), str) and fields["api_key"].strip():
@@ -1623,6 +1647,14 @@ class SessionManager:
             # OpenAI models stay bare (the router's default); others carry their prefix.
             added = rec if name == "openai" else f"{name}:{rec}"
             self.add_model(added)
+        elif name in SELF_HOSTED_PROVIDER_NAMES:
+            # A self-hosted server names its own loaded models, so there is no static recommended
+            # id. On first successful setup, put its first advertised model in the picker and use
+            # it when no other runnable default exists.
+            discovered = self._suggested_models(name)
+            if discovered:
+                added = f"{name}:{discovered[0]}"
+                self.add_model(added)
         # First working provider wins the default: if the current default model belongs to a
         # provider with no usable config (the fresh-install gpt-5.6-sol case), switch the default to
         # this provider's model. A default that already works is never stolen.
@@ -1686,6 +1718,13 @@ class SessionManager:
         return "openai"
 
     def _provider_configured(self, name: str) -> bool:
+        # Keyless providers are only actually usable while their server is live. This feeds the
+        # composer readiness state as well as picker filtering, so it must not equate a saved URL
+        # with a runnable model endpoint.
+        if name == "ollama":
+            return self._ollama_alive()
+        if name in SELF_HOSTED_PROVIDER_NAMES:
+            return self._selfhosted_alive(name)
         d = get_descriptor(name)
         if d is None:
             return False
@@ -1767,6 +1806,71 @@ class SessionManager:
         except Exception:
             return []
 
+    def _selfhosted_base_url(self, name: str) -> Optional[str]:
+        """Configured self-hosted server endpoint, normalized to its `/v1` API root.
+
+        A profile is deliberately required: unlike Ollama, the generic provider has no native
+        process or universally safe default to probe until the user has explicitly connected it.
+        """
+        profile = self.secrets.get(f"provider:{name}") or {}
+        if not profile:
+            return None
+        descriptor = get_descriptor(name)
+        default_url = next(
+            (f.default for f in (descriptor.fields if descriptor else []) if f.key == "base_url"),
+            "http://localhost:1234/v1",
+        )
+        return _normalize_selfhosted_url(profile.get("base_url"), default_url)
+
+    def _selfhosted_alive(self, name: str) -> bool:
+        """Best-effort `/v1/models` liveness probe for local/private compat servers."""
+        import time
+
+        now = time.monotonic()
+        cached_all = getattr(self, "_selfhosted_alive_cache", {})
+        cached = cached_all.get(name)
+        if cached and now - cached[0] < 30:
+            return cached[1]
+        base = self._selfhosted_base_url(name)
+        if not base:
+            return False
+        profile = self.secrets.get(f"provider:{name}") or {}
+        key = (profile.get("api_key") or "").strip()
+        try:
+            import httpx
+
+            request = {"timeout": 0.8}
+            if key:
+                request["headers"] = {"Authorization": f"Bearer {key}"}
+            alive = httpx.get(base + "/models", **request).status_code < 300
+        except Exception:
+            alive = False
+        cached_all[name] = (now, alive)
+        self._selfhosted_alive_cache = cached_all
+        return alive
+
+    def _selfhosted_models(self, name: str) -> list[str]:
+        """Live model ids exposed by a configured OpenAI-compatible self-hosted server."""
+        base = self._selfhosted_base_url(name)
+        if not base:
+            return []
+        profile = self.secrets.get(f"provider:{name}") or {}
+        key = (profile.get("api_key") or "").strip()
+        try:
+            import httpx
+
+            request = {"timeout": 2.0}
+            if key:
+                request["headers"] = {"Authorization": f"Bearer {key}"}
+            data = httpx.get(base + "/models", **request).json()
+            return [
+                f"{name}:{m['id']}"
+                for m in data.get("data", [])
+                if isinstance(m, dict) and m.get("id")
+            ]
+        except Exception:
+            return []
+
     def _curated_models(self) -> list[str]:
         """The models offered in the composer's selector: every curated-matrix model
         (`get_settings` culls the ones whose provider has no key) plus custom ids the user
@@ -1829,12 +1933,14 @@ class SessionManager:
         # Only surface models whose provider is actually configured — the composer picker
         # reflects exactly what's connected. The active default is always kept selectable
         # (it's hidden behind the "No model" state until a provider is connected anyway).
-        # Ollama is keyless, so "configured" is meaningless there — its models show only
-        # while a local Ollama answers (cached liveness probe).
+        # Keyless local/self-hosted providers are selectable only while their configured server
+        # answers, rather than rendering stale custom models forever.
         def _selectable(m: str) -> bool:
             provider = self._model_provider(m)
             if provider == "ollama":
                 return self._ollama_alive()
+            if provider in SELF_HOSTED_PROVIDER_NAMES:
+                return self._selfhosted_alive(provider)
             return self._provider_configured(provider)
 
         selectable = [m for m in self._curated_models() if _selectable(m)]
@@ -3774,6 +3880,9 @@ class SessionManager:
         invalidate = getattr(self.provider, "invalidate", None)
         if callable(invalidate):
             invalidate(name)
+        if name in SELF_HOSTED_PROVIDER_NAMES:
+            cache = getattr(self, "_selfhosted_alive_cache", {})
+            cache.pop(name, None)
 
     # -- read models ------------------------------------------------------------
     def list_sessions(self, workspace: Optional[str] = None) -> list[dict[str, Any]]:

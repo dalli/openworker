@@ -39,13 +39,31 @@ const BEDROCK: ProviderInfo = {
   ],
 };
 
-function makePs(fields: Record<string, string>, setFieldValue = vi.fn()): ProviderSetupState {
+const VLLM: ProviderInfo = {
+  name: "vllm",
+  title: "vLLM (self-hosted)",
+  needs_key: false,
+  configured: false,
+  values: {},
+  suggested_models: [],
+  recommended_model: null,
+  fields: [
+    { key: "base_url", label: "Server URL", secret: false, required: false, help: "", placeholder: "http://localhost:8000/v1", default: "http://localhost:8000/v1" },
+    { key: "api_key", label: "Bearer API key (optional)", secret: true, required: false, help: "", placeholder: "Only if this server requires authentication" },
+  ],
+};
+
+function makePs(
+  fields: Record<string, string>,
+  setFieldValue = vi.fn(),
+  info: ProviderInfo = BEDROCK,
+): ProviderSetupState {
   return {
-    providers: [BEDROCK],
-    ordered: [BEDROCK],
+    providers: [info],
+    ordered: [info],
     refreshProviders: async () => {},
-    sel: "bedrock",
-    info: BEDROCK,
+    sel: info.name,
+    info,
     fields,
     setFieldValue,
     dirty: false,
@@ -92,5 +110,12 @@ describe("ProviderForm auth-method choice", () => {
     render(<ProviderForm ps={makePs({ auth_method: "iam" })} tp="t" />);
     expect(screen.getByTestId("t-field-aws_secret_access_key")).toBeTruthy();
     expect(screen.queryByTestId("t-field-bedrock_api_key")).toBeNull();
+  });
+
+  it("keeps a keyless self-hosted server URL visible despite its optional secret", () => {
+    render(<ProviderForm ps={makePs({}, vi.fn(), VLLM)} tp="t" />);
+    expect(screen.getByTestId("t-field-base_url")).toBeTruthy();
+    expect(screen.getByTestId("t-field-api_key")).toBeTruthy();
+    expect(screen.queryByTestId("t-endpoint-link")).toBeNull();
   });
 });

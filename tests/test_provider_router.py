@@ -14,7 +14,11 @@ from coworker.providers import (
     StreamChunk,
     capabilities_for,
 )
-from coworker.providers.registry import _normalize_ollama_url, build_provider_client
+from coworker.providers.registry import (
+    _normalize_ollama_url,
+    _normalize_selfhosted_url,
+    build_provider_client,
+)
 from coworker.providers.openai_provider import _salvage_tool_calls_from_text
 
 
@@ -55,6 +59,12 @@ def test_normalize_ollama_url():
     assert _normalize_ollama_url("  ") == "http://localhost:11434/v1"
 
 
+def test_normalize_selfhosted_url():
+    assert _normalize_selfhosted_url(None) == "http://localhost:1234/v1"
+    assert _normalize_selfhosted_url("http://box:8000") == "http://box:8000/v1"
+    assert _normalize_selfhosted_url("http://box:30000/v1/") == "http://box:30000/v1"
+
+
 def test_build_ollama_client_uses_base_url(monkeypatch):
     captured: dict = {}
 
@@ -69,6 +79,35 @@ def test_build_ollama_client_uses_base_url(monkeypatch):
     client._ensure_client()  # type: ignore[attr-defined]
     assert captured["base_url"] == "http://box:11434/v1"
     assert captured["api_key"] == "ollama"  # placeholder, Ollama ignores it
+
+
+def test_build_selfhosted_client_uses_its_own_optional_key(monkeypatch):
+    captured: dict = {}
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr("openai.OpenAI", FakeOpenAI)
+    client = build_provider_client(
+        "vllm", {"base_url": "https://box.example:8000", "api_key": "private-token"}, secrets=None
+    )
+    client._ensure_client()  # type: ignore[attr-defined]
+    assert captured == {"api_key": "private-token", "base_url": "https://box.example:8000/v1"}
+
+
+def test_build_selfhosted_client_never_falls_back_to_openai_key(monkeypatch):
+    captured: dict = {}
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-must-not-leak")
+    monkeypatch.setattr("openai.OpenAI", FakeOpenAI)
+    client = build_provider_client("lmstudio", {}, secrets=None)
+    client._ensure_client()  # type: ignore[attr-defined]
+    assert captured == {"api_key": "local", "base_url": "http://localhost:1234/v1"}
 
 
 # -- router routing -------------------------------------------------------------
@@ -115,6 +154,9 @@ def test_router_routes_and_strips_prefix(monkeypatch):
     router.complete(model="gpt-5.5", messages=[])  # bare → default openai
     assert state["latest"]["openai"].models == ["gpt-5.5"]
 
+    router.complete(model="vllm:qwen/qwen3", messages=[])
+    assert state["latest"]["vllm"].models == ["qwen/qwen3"]
+
 
 def test_router_caches_and_invalidates(monkeypatch):
     state = _patch_build(monkeypatch)
@@ -151,6 +193,13 @@ def test_router_capabilities_prefix_aware():
 # -- capabilities ---------------------------------------------------------------
 def test_capabilities_ollama():
     caps = capabilities_for("ollama:qwen2.5-coder")
+    assert caps.tools is True
+    assert caps.parallel_tool_calls is False
+    assert caps.vision is False
+
+
+def test_capabilities_selfhosted_are_conservative():
+    caps = capabilities_for("sglang:qwen3-coder")
     assert caps.tools is True
     assert caps.parallel_tool_calls is False
     assert caps.vision is False

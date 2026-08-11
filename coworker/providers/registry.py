@@ -12,7 +12,8 @@ Chat Completions path), `anthropic` (native Messages API via
 `AnthropicProvider`), `gemini` (native Google GenAI API via `GeminiProvider`), `bedrock`
 (models in the user's own AWS account — Claude natively, everything else via Converse),
 `vertex` (the user's own GCP project — Gemini and Claude natively, open-weight via the
-MaaS endpoint), and `ollama` (local, OpenAI-compatible `/v1`).
+MaaS endpoint), `ollama` (local, OpenAI-compatible `/v1`), and `selfhosted` (any local or
+private OpenAI-compatible server, including LM Studio, vLLM, and SGLang).
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
+from urllib.parse import urlsplit
 
 from .anthropic_provider import AnthropicProvider
 from .base import ProviderClient
@@ -30,6 +32,10 @@ from .openai_responses import OpenAIResponsesProvider
 from .vertex_provider import VertexProvider
 
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
+DEFAULT_SELFHOSTED_URL = "http://localhost:1234/v1"
+DEFAULT_VLLM_URL = "http://localhost:8000/v1"
+DEFAULT_SGLANG_URL = "http://localhost:30000/v1"
+SELF_HOSTED_PROVIDER_NAMES = frozenset({"selfhosted", "lmstudio", "vllm", "sglang"})
 
 
 @dataclass(frozen=True)
@@ -112,6 +118,49 @@ def _normalize_ollama_url(url: Optional[str]) -> str:
     return base
 
 
+def _normalize_selfhosted_url(
+    url: Optional[str], default_url: str = DEFAULT_SELFHOSTED_URL
+) -> str:
+    """Return an OpenAI-compatible base URL for a local/private server.
+
+    LM Studio, vLLM, and SGLang expose their OpenAI-compatible surface at `/v1`.
+    Accepting either the server root or its `/v1` URL avoids a small but common setup
+    mistake while preserving custom paths which already end in `/v1`.
+    """
+    base = (url or default_url).strip().rstrip("/")
+    if not base:
+        base = default_url
+    if not base.endswith("/v1"):
+        base = base + "/v1"
+    return base
+
+
+def _validated_selfhosted_url(
+    url: Optional[str], default_url: str, *, api_key: Optional[str] = None
+) -> str:
+    """Normalize and validate a self-hosted endpoint before a token can be sent to it.
+
+    Credentials belong in the secret API-key field, never in a URL that is echoed back to the
+    GUI. Bearer auth over clear-text HTTP is allowed only on the local loopback interface;
+    private or remote deployments must use HTTPS.
+    """
+    base = _normalize_selfhosted_url(url, default_url)
+    parsed = urlsplit(base)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("Server URL must be an absolute http:// or https:// URL.")
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError(
+            "Server URL cannot contain credentials, query parameters, or a fragment."
+        )
+    loopback = parsed.hostname.lower() == "localhost" or parsed.hostname in (
+        "127.0.0.1",
+        "::1",
+    )
+    if api_key and parsed.scheme == "http" and not loopback:
+        raise ValueError("A bearer API key requires HTTPS for a non-local server URL.")
+    return base
+
+
 def _build_openai(profile: dict[str, Any], secrets: Any) -> ProviderClient:
     # Key resolution stays in resolve_api_key (explicit → env → SecretStore), so we just
     # hand over the SecretStore. Stock OpenAI (no custom endpoint) speaks the Responses
@@ -186,6 +235,56 @@ def _build_ollama(profile: dict[str, Any], secrets: Any) -> ProviderClient:
     # string, so we pass a placeholder. `base_url` comes from the stored profile (or the default).
     base_url = _normalize_ollama_url((profile or {}).get("base_url"))
     return OpenAIProvider(api_key="ollama", base_url=base_url)
+
+
+def _build_selfhosted(
+    profile: dict[str, Any], secrets: Any, *, default_url: str = DEFAULT_SELFHOSTED_URL
+) -> ProviderClient:
+    """Build the common OpenAI-compatible local/private-server client.
+
+    The OpenAI SDK requires a non-empty API key even when the target server does not
+    authenticate. The placeholder is accepted by LM Studio, vLLM, and SGLang; a user-supplied
+    key is forwarded for deployments which do require bearer authentication.
+    """
+    p = profile or {}
+    api_key = (p.get("api_key") or "").strip() or "local"
+    base_url = _validated_selfhosted_url(
+        p.get("base_url"), default_url, api_key=None if api_key == "local" else api_key
+    )
+    return OpenAIProvider(api_key=api_key, base_url=base_url)
+
+
+def _selfhosted_compat(
+    name: str, title: str, default_url: str, *, blurb: str
+) -> ProviderDescriptor:
+    """Descriptor factory for a named or generic OpenAI-compatible self-hosted server."""
+    return ProviderDescriptor(
+        name=name,
+        title=title,
+        needs_key=False,
+        fields=[
+            ProviderField(
+                "base_url",
+                "Server URL",
+                secret=False,
+                required=False,
+                default=default_url,
+                placeholder=default_url,
+                help="OpenAI-compatible `/v1` endpoint. The `/v1` suffix is added if omitted.",
+            ),
+            ProviderField(
+                "api_key",
+                "Bearer API key (optional)",
+                secret=True,
+                required=False,
+                placeholder="Only if this server requires authentication",
+            ),
+        ],
+        build=lambda profile, secrets: _build_selfhosted(
+            profile, secrets, default_url=default_url
+        ),
+        blurb=blurb,
+    )
 
 
 def _openai_compat(vendor: str, default_base_url: str, env_key: Optional[str] = None):
@@ -569,6 +668,30 @@ DESCRIPTORS: list[ProviderDescriptor] = [
         # `ollama pull qwen3-coder:30b`.
         recommended_model="qwen3-coder:30b",
     ),
+    _selfhosted_compat(
+        "lmstudio",
+        "LM Studio (local)",
+        DEFAULT_SELFHOSTED_URL,
+        blurb="Connects to LM Studio's local OpenAI-compatible server.",
+    ),
+    _selfhosted_compat(
+        "vllm",
+        "vLLM (self-hosted)",
+        DEFAULT_VLLM_URL,
+        blurb="Connects to a vLLM OpenAI-compatible server you run yourself.",
+    ),
+    _selfhosted_compat(
+        "sglang",
+        "SGLang (self-hosted)",
+        DEFAULT_SGLANG_URL,
+        blurb="Connects to an SGLang OpenAI-compatible server you run yourself.",
+    ),
+    _selfhosted_compat(
+        "selfhosted",
+        "Other self-hosted server",
+        DEFAULT_SELFHOSTED_URL,
+        blurb="Connects to any other OpenAI-compatible local or private server.",
+    ),
 ]
 
 _BY_NAME = {d.name: d for d in DESCRIPTORS}
@@ -600,7 +723,9 @@ def descriptor_configured(d: ProviderDescriptor, profile: dict[str, Any]) -> boo
     every required field present — their actual credentials may be ambient (~/.aws, ADC).
     """
     if not d.needs_key:
-        return True  # keyless (Ollama) — usable out of the box
+        # Ollama's native process has a stable localhost default. Other self-hosted servers need
+        # one successful Detect to persist their endpoint before they count as configured.
+        return d.name == "ollama" or bool(profile)
     profile = profile or {}
     if any(f.key == "api_key" for f in d.fields):
         return bool(profile.get("api_key")) or bool(
@@ -832,6 +957,21 @@ def verify_provider_key(
         elif name == "ollama":
             base = _normalize_ollama_url(base_url)
             resp = httpx.get(base.rstrip("/") + "/models", timeout=timeout)
+        elif name in SELF_HOSTED_PROVIDER_NAMES:
+            default_base = next(
+                (f.default for f in d.fields if f.key == "base_url" and f.default),
+                DEFAULT_SELFHOSTED_URL,
+            )
+            try:
+                base = _validated_selfhosted_url(
+                    base_url, default_base, api_key=key or None
+                )
+            except ValueError as exc:
+                return {"ok": False, "error": str(exc)}
+            request: dict[str, Any] = {"timeout": timeout}
+            if key:
+                request["headers"] = {"Authorization": f"Bearer {key}"}
+            resp = httpx.get(base.rstrip("/") + "/models", **request)
         else:  # openai + any OpenAI-compatible endpoint (Azure, OpenRouter, vendors, vLLM…)
             default_base = next(
                 (f.default for f in d.fields if f.key == "base_url" and f.default), ""
@@ -855,10 +995,10 @@ def verify_provider_key(
     if resp.status_code < 300:
         return {"ok": True}
     if resp.status_code in (401, 403):
-        if name == "ollama":
+        if name == "ollama" or name in SELF_HOSTED_PROVIDER_NAMES:
             return {"ok": False, "error": "Server rejected the request."}
         return {"ok": False, "error": "Invalid API key."}
-    if resp.status_code == 404 and name == "ollama":
+    if resp.status_code == 404 and (name == "ollama" or name in SELF_HOSTED_PROVIDER_NAMES):
         return {
             "ok": False,
             "error": "Reached the server, but no OpenAI-compatible /v1 API there.",
