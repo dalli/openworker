@@ -8,6 +8,7 @@ import {
   type Connector,
 } from "../../api";
 import { ConnectorBadge } from "../../connectors/ConnectorIcon";
+import { useT } from "../../i18n";
 import { ConnectSetup } from "../ManageTabs";
 import { CloudSignInInline, CloudStatusPending } from "./CloudSignIn";
 import { PILL_ACCENT, PILL_LINE, TAG_ACCENT } from "./ui";
@@ -33,6 +34,7 @@ export function AddConnectionModal({
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const t = useT();
   // MCP-backed one-click (§42): local OAuth against the vendor's hosted MCP server —
   // with manual fields alongside (jira, asana) it's a second mode; alone (monday)
   // it IS the connect flow.
@@ -58,14 +60,14 @@ export function AddConnectionModal({
       <div
         className="absolute left-1/2 top-[14%] -translate-x-1/2 w-[480px] max-w-[calc(100vw-2rem)] bg-panel rounded-2xl border border-line shadow-2xl"
         role="dialog"
-        aria-label={title || `Connect ${c.title}`}
+        aria-label={title || t("connectors.modal.connectTitle", { title: c.title })}
       >
         <div className="flex items-center gap-3 px-5 pt-5">
           <ConnectorBadge connector={c} size={34} title={c.title} />
           <div className="flex-1 font-semibold text-[16px] tracking-tight">
-            {title || `Connect ${c.title}`}
+            {title || t("connectors.modal.connectTitle", { title: c.title })}
           </div>
-          <button className="text-faint hover:text-ink text-[18px] leading-none" onClick={onClose} title="Close">
+          <button className="text-faint hover:text-ink text-[18px] leading-none" onClick={onClose} title={t("connectors.modal.close")}>
             ×
           </button>
         </div>
@@ -84,7 +86,7 @@ export function AddConnectionModal({
                     }
                     onClick={() => setPane(p)}
                   >
-                    {p === "one" ? "One click" : "Manual"}
+                    {p === "one" ? t("connectors.modal.oneClick") : t("connectors.modal.manual")}
                   </button>
                 ))}
               </div>
@@ -128,11 +130,12 @@ export function AddConnectionModal({
 // client secret, no broker, no OpenWorker sign-in required). Poll until the card
 // flips to connected, then close.
 function McpOneClick({ c, onConnected }: { c: Connector; onConnected: () => void }) {
+  const t = useT();
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!waiting) return;
-    const t = setInterval(async () => {
+    const timer = setInterval(async () => {
       try {
         const list = await getConnectors();
         if (list.find((x) => x.name === c.name)?.connected) onConnected();
@@ -140,33 +143,29 @@ function McpOneClick({ c, onConnected }: { c: Connector; onConnected: () => void
         /* keep polling */
       }
     }, 2000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, [waiting, c.name, onConnected]);
   const go = async () => {
     setError(null);
     const res = await connectMcpBacked(c.name);
     if (res.ok) setWaiting(true);
-    else setError(res.error || "could not start the connect");
+    else setError(res.error || t("connectors.modal.couldNotStartConnect"));
   };
   return (
     <div className="px-5 py-4 space-y-3">
-      <p className="text-[13px] text-muted">
-        Opens {c.title} in your browser — sign in and approve access there. No tokens
-        typed, and no OpenWorker account needed: the sign-in runs entirely on this
-        computer.
-      </p>
+      <p className="text-[13px] text-muted">{t("connectors.modal.mcpOneClickBody", { title: c.title })}</p>
       <button
         className={PILL_ACCENT + " w-full !py-2"}
         data-testid="modal-mcp-one-click"
         onClick={go}
         disabled={waiting}
       >
-        {waiting ? "Check your browser…" : `Connect ${c.title}`}
+        {waiting ? t("connectors.modal.checkBrowser") : t("connectors.modal.connectButton", { title: c.title })}
       </button>
       {error && <div className="text-[12.5px] text-danger">{error}</div>}
       <p className="text-[12px] text-faint text-center flex items-center justify-center gap-1.5">
-        <span className={TAG_ACCENT}>Recommended</span> agents get a curated set of{" "}
-        {c.title} tools · tokens stay on this computer
+        <span className={TAG_ACCENT}>{t("connectors.modal.recommended")}</span>{" "}
+        {t("connectors.modal.mcpFootnote", { title: c.title })}
       </p>
     </div>
   );
@@ -175,20 +174,18 @@ function McpOneClick({ c, onConnected }: { c: Connector; onConnected: () => void
 // One-click pane for generic managed connectors (Notion, Attio, …): sign in
 // with the service in the browser; each consent lands as its own account.
 function GenericOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null }) {
+  const t = useT();
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const go = async () => {
     setError(null);
     const res = await connectManaged(c.name);
     if (res.ok) setWaiting(true);
-    else setError(res.error || "could not start the connect");
+    else setError(res.error || t("connectors.modal.couldNotStartConnect"));
   };
   return (
     <div className="px-5 py-4 space-y-3">
-      <p className="text-[13px] text-muted">
-        Opens {c.title} in your browser — approve access there. No tokens typed; connect
-        again with another account to add it alongside.
-      </p>
+      <p className="text-[13px] text-muted">{t("connectors.modal.genericOneClickBody", { title: c.title })}</p>
       {cloud?.signed_in ? (
         <button
           className={PILL_ACCENT + " w-full !py-2"}
@@ -196,7 +193,7 @@ function GenericOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null
           onClick={go}
           disabled={waiting}
         >
-          {waiting ? "Check your browser…" : `Connect ${c.title}`}
+          {waiting ? t("connectors.modal.checkBrowser") : t("connectors.modal.connectButton", { title: c.title })}
         </button>
       ) : cloud ? (
         <CloudSignInInline />
@@ -205,30 +202,28 @@ function GenericOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null
       )}
       {error && <div className="text-[12.5px] text-danger">{error}</div>}
       <p className="text-[12px] text-faint text-center flex items-center justify-center gap-1.5">
-        <span className={TAG_ACCENT}>Recommended</span> tokens stay on this computer
+        <span className={TAG_ACCENT}>{t("connectors.modal.recommended")}</span> {t("connectors.modal.tokensLocal")}
       </p>
     </div>
   );
 }
 
 function SlackOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null }) {
+  const t = useT();
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const go = async () => {
     setError(null);
     const res = await connectManaged(c.name);
     if (res.ok) setWaiting(true);
-    else setError(res.error || "could not start the install");
+    else setError(res.error || t("connectors.modal.couldNotStartInstall"));
   };
   return (
     <div className="px-5 py-4 space-y-3">
-      <p className="text-[13px] text-muted">
-        Opens Slack in your browser — approve @ocw for the workspace. No tokens; works for any
-        number of workspaces.
-      </p>
+      <p className="text-[13px] text-muted">{t("connectors.modal.slackOneClickBody")}</p>
       {cloud?.signed_in ? (
         <button className={PILL_ACCENT + " w-full !py-2"} data-testid="modal-add-to-slack" onClick={go} disabled={waiting}>
-          {waiting ? "Check your browser…" : "Add to Slack"}
+          {waiting ? t("connectors.modal.checkBrowser") : t("connectors.modal.addToSlack")}
         </button>
       ) : cloud ? (
         <CloudSignInInline />
@@ -237,34 +232,31 @@ function SlackOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null }
       )}
       {error && <div className="text-[12.5px] text-danger">{error}</div>}
       <p className="text-[12px] text-faint text-center flex items-center justify-center gap-1.5">
-        <span className={TAG_ACCENT}>Recommended</span> relay · tokens stay on this computer
+        <span className={TAG_ACCENT}>{t("connectors.modal.recommended")}</span> {t("connectors.modal.relayTokensLocal")}
       </p>
     </div>
   );
 }
 
 function GithubOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null }) {
+  const t = useT();
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const go = async () => {
     setError(null);
     const res = await connectManaged(c.name);
     if (res.ok) setWaiting(true);
-    else setError(res.error || "could not start the install");
+    else setError(res.error || t("connectors.modal.couldNotStartInstall"));
   };
   return (
     <div className="px-5 py-4 space-y-3">
-      <p className="text-[13px] text-muted">
-        Opens GitHub in your browser — approve OpenWorker there. An existing @ocw-agent App
-        installation links right up; otherwise you'll pick an account and repos. No tokens
-        typed; the agent acts as ocw-agent[bot].
-      </p>
+      <p className="text-[13px] text-muted">{t("connectors.modal.githubOneClickBody")}</p>
       {cloud?.signed_in ? (
         /* One button: the broker is authorize-first — it links an existing installation or
            redirects the same tab on to the install page (the old "Already installed? Link
            it" question and the Configure dead-end are gone). */
         <button className={PILL_ACCENT + " w-full !py-2"} data-testid="modal-install-github-app" onClick={() => go()} disabled={waiting}>
-          {waiting ? "Check your browser…" : "Connect GitHub"}
+          {waiting ? t("connectors.modal.checkBrowser") : t("connectors.modal.connectGithub")}
         </button>
       ) : cloud ? (
         <CloudSignInInline />
@@ -273,13 +265,14 @@ function GithubOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null 
       )}
       {error && <div className="text-[12.5px] text-danger">{error}</div>}
       <p className="text-[12px] text-faint text-center flex items-center justify-center gap-1.5">
-        <span className={TAG_ACCENT}>Recommended</span> relay · short-lived tokens, never stored
+        <span className={TAG_ACCENT}>{t("connectors.modal.recommended")}</span> {t("connectors.modal.relayShortLived")}
       </p>
     </div>
   );
 }
 
 function HubSpotOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null }) {
+  const t = useT();
   const [access, setAccess] = useState<"read" | "write">("read");
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -287,19 +280,16 @@ function HubSpotOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null
     setError(null);
     const res = await connectManaged(c.name, { access });
     if (res.ok) setWaiting(true);
-    else setError(res.error || "could not start the connect");
+    else setError(res.error || t("connectors.modal.couldNotStartConnect"));
   };
   return (
     <div className="px-5 py-4 space-y-3">
-      <p className="text-[13px] text-muted">
-        Opens HubSpot in your browser — pick the portal there. What agents may do is chosen
-        NOW, at consent:
-      </p>
+      <p className="text-[13px] text-muted">{t("connectors.modal.hubspotBody")}</p>
       <div className="space-y-1.5" data-testid="hubspot-access">
         {(
           [
-            ["read", "Read-only", "search and read contacts, companies, deals, tickets"],
-            ["write", "Read & write", "adds: log notes and tasks, update records, create contacts — never delete"],
+            ["read", t("connectors.modal.hubspotReadOnly"), t("connectors.modal.hubspotReadOnlyBlurb")],
+            ["write", t("connectors.modal.hubspotReadWrite"), t("connectors.modal.hubspotReadWriteBlurb")],
           ] as const
         ).map(([value, label, blurb]) => (
           <label key={value} className="flex items-start gap-2 text-[13px] cursor-pointer">
@@ -320,7 +310,7 @@ function HubSpotOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null
       </div>
       {cloud?.signed_in ? (
         <button className={PILL_ACCENT + " w-full !py-2"} data-testid="modal-connect-hubspot" onClick={go} disabled={waiting}>
-          {waiting ? "Check your browser…" : "Connect HubSpot"}
+          {waiting ? t("connectors.modal.checkBrowser") : t("connectors.modal.connectHubspot")}
         </button>
       ) : cloud ? (
         <CloudSignInInline />
@@ -328,14 +318,13 @@ function HubSpotOneClick({ c, cloud }: { c: Connector; cloud: CloudStatus | null
         <CloudStatusPending />
       )}
       {error && <div className="text-[12.5px] text-danger">{error}</div>}
-      <p className="text-[12px] text-faint text-center">
-        Works for any number of portals · tokens stay on this computer
-      </p>
+      <p className="text-[12px] text-faint text-center">{t("connectors.modal.anyPortalsTokensLocal")}</p>
     </div>
   );
 }
 
 function SlackManual({ onConnected }: { onConnected: () => void }) {
+  const t = useT();
   const [bot, setBot] = useState("");
   const [app, setApp] = useState("");
   const [busy, setBusy] = useState(false);
@@ -346,24 +335,22 @@ function SlackManual({ onConnected }: { onConnected: () => void }) {
     const res = await connectConnector("slack", { bot_token: bot.trim(), app_token: app.trim() });
     setBusy(false);
     if (res.ok) onConnected();
-    else setError(res.error || "could not connect");
+    else setError(res.error || t("connectors.modal.couldNotConnect"));
   };
   return (
     <div className="px-5 py-4 space-y-3">
       <ol className="list-decimal pl-4 text-[13px] text-muted space-y-1">
-        <li>Create an app at api.slack.com/apps</li>
-        <li>Enable Socket Mode, add bot scopes, install it to your workspace</li>
-        <li>Paste both tokens</li>
+        <li>{t("connectors.modal.slackManualStep1")}</li>
+        <li>{t("connectors.modal.slackManualStep2")}</li>
+        <li>{t("connectors.modal.slackManualStep3")}</li>
       </ol>
-      <input className={INPUT} type="password" placeholder="Bot token · xoxb-…" value={bot} spellCheck={false} onChange={(e) => setBot(e.target.value)} />
-      <input className={INPUT} type="password" placeholder="App token · xapp-…" value={app} spellCheck={false} onChange={(e) => setApp(e.target.value)} />
+      <input className={INPUT} type="password" placeholder={t("connectors.modal.botTokenPlaceholder")} value={bot} spellCheck={false} onChange={(e) => setBot(e.target.value)} />
+      <input className={INPUT} type="password" placeholder={t("connectors.modal.appTokenPlaceholder")} value={app} spellCheck={false} onChange={(e) => setApp(e.target.value)} />
       <button className={PILL_LINE + " w-full !py-2"} onClick={submit} disabled={busy || !bot.trim() || !app.trim()}>
-        {busy ? "Validating…" : "Connect"}
+        {busy ? t("connectors.modal.validating") : t("common.connect")}
       </button>
       {error && <div className="text-[12.5px] text-danger">{error}</div>}
-      <p className="text-[12px] text-warnInk text-center">
-        One mode at a time — this pauses any relay workspaces.
-      </p>
+      <p className="text-[12px] text-warnInk text-center">{t("connectors.modal.oneModeAtATime")}</p>
     </div>
   );
 }

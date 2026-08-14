@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import type { Attachment, SessionUsage } from "../types";
 import { isPdfFile, readFile } from "../attach";
 import { getSettings, inspectPdf, sessionSkills, type SessionSkillRow } from "../api";
+import { useT, type TFn } from "../i18n";
 import { formatTokens, totalTokens } from "../usage";
 import { Dropdown, type Option } from "./Dropdown";
 import { Icon } from "./Icon";
@@ -20,11 +21,14 @@ import {
 // polished enough to ship, and Custom (config.toml auto-allow rules) is a power-user mode
 // with no in-app explanation. The server still honors both — a session already in one of
 // those modes keeps working; the picker just doesn't offer them.
-const PERMISSION_OPTIONS: Option[] = [
-  { value: "discuss", label: "Discuss", description: "Chat and explore — no edits or commands" },
-  { value: "interactive", label: "Ask for approval", description: "Ask before edits and commands" },
-  { value: "auto", label: "Full access", description: "Run everything without asking" },
-];
+// The mode value is also its i18n key (composer.mode.<value> / <value>Desc).
+const PERMISSION_MODES = ["discuss", "interactive", "auto"] as const;
+const permissionOptions = (t: TFn): Option[] =>
+  PERMISSION_MODES.map((value) => ({
+    value,
+    label: t(`composer.mode.${value}`),
+    description: t(`composer.mode.${value}Desc`),
+  }));
 
 // No hardcoded model fallback: until the server supplies the list (a few seconds after a
 // cold app boot), the picker renders a disabled "Loading models…" chip. A baked-in list
@@ -92,6 +96,7 @@ interface Props {
 }
 
 export function Composer(props: Props) {
+  const t = useT();
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   // "/" force-run (SKILLS-SPEC §4.1 #3). The popup derives from the draft: it is open while
@@ -137,7 +142,9 @@ export function Composer(props: Props) {
   const [dragging, setDragging] = useState(false);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [dictation, setDictation] = useState<DictationStatus | null>(null);
-  const [dictationBusy, setDictationBusy] = useState<string | null>(null);
+  // A phase KEY, not display text — the busy label is translated at render time (and the
+  // "am I transcribing?" checks below compare the key, so they survive a language switch).
+  const [dictationBusy, setDictationBusy] = useState<"transcribing" | "starting" | null>(null);
   const [dictationError, setDictationError] = useState<string | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [attachNotice, setAttachNotice] = useState<string | null>(null);
@@ -250,6 +257,9 @@ export function Composer(props: Props) {
 
   const voiceReady = !!dictation?.supported && !!dictation?.model_verified && !!dictation?.test_passed;
   const recordingTime = `${Math.floor(recordingSeconds / 60)}:${String(recordingSeconds % 60).padStart(2, "0")}`;
+  const dictationBusyLabel = dictationBusy
+    ? t(dictationBusy === "transcribing" ? "composer.voice.transcribing" : "composer.voice.startingMic")
+    : null;
 
   // Attach-time PDF thresholds (Settings → Token savings): a PDF over the user's page or
   // size limit is REJECTED with a visible notice — never attached, never silently dropped.
@@ -271,7 +281,11 @@ export function Composer(props: Props) {
     for (const file of list) {
       if (isPdfFile(file) && file.size > maxMb * 1024 * 1024) {
         showAttachNotice(
-          `${file.name} skipped — ${(file.size / 1024 / 1024).toFixed(1)} MB is over your ${maxMb} MB limit (Settings → Token savings)`,
+          t("composer.attach.tooBig", {
+            name: file.name,
+            size: (file.size / 1024 / 1024).toFixed(1),
+            limit: maxMb,
+          }),
         );
         continue;
       }
@@ -284,12 +298,21 @@ export function Composer(props: Props) {
         const info = await inspectPdf(a.data_url).catch(() => null);
         if (info?.ok && (info.pages ?? 0) > maxPages) {
           showAttachNotice(
-            `${a.name} skipped — ${info.pages} pages is over your ${maxPages}-page limit (Settings → Token savings)`,
+            t("composer.attach.tooManyPages", {
+              name: a.name,
+              pages: info.pages ?? 0,
+              limit: maxPages,
+            }),
           );
           continue;
         }
         if (info && !info.ok) {
-          showAttachNotice(`${a.name} skipped — ${info.error || "could not read PDF"}`);
+          showAttachNotice(
+            t("composer.attach.unreadable", {
+              name: a.name,
+              error: info.error || t("composer.attach.unreadableFallback"),
+            }),
+          );
           continue;
         }
       }
@@ -315,9 +338,9 @@ export function Composer(props: Props) {
     // The visible "/name " prefix is UI state, not message text — strip it for the send;
     // the skill rides as its own field.
     const skill = prefixIntact ? pendingSkill!.name : undefined;
-    const t = (skill ? text.slice(skill.length + 1) : text).trim();
+    const body = (skill ? text.slice(skill.length + 1) : text).trim();
     if (
-      (!t && attachments.length === 0 && !skill) ||
+      (!body && attachments.length === 0 && !skill) ||
       props.running ||
       dictation?.recording ||
       dictationBusy
@@ -328,7 +351,7 @@ export function Composer(props: Props) {
       props.onConnectModel?.();
       return;
     }
-    props.onSend(t, attachments, skill);
+    props.onSend(body, attachments, skill);
     setText("");
     setAttachments([]);
     setPendingSkill(null);
@@ -380,9 +403,9 @@ export function Composer(props: Props) {
     setDictationError(null);
     try {
       if (dictation?.recording) {
-        setDictationBusy("Transcribing…");
+        setDictationBusy("transcribing");
         const transcript = await stopDictation();
-        if (transcript === null) throw new Error("Could not transcribe your recording.");
+        if (transcript === null) throw new Error(t("composer.voice.transcribeFailed"));
         if (transcript.trim()) {
           setText((draft) => (draft.trim() ? `${draft.trimEnd()} ${transcript.trim()}` : transcript.trim()));
         }
@@ -392,17 +415,17 @@ export function Composer(props: Props) {
       }
 
       const status = dictation || (await getDictationStatus());
-      if (!status) throw new Error("Voice dictation is unavailable.");
+      if (!status) throw new Error(t("composer.voice.unavailable"));
       if (!status.supported || !status.model_verified || !status.test_passed) {
         props.onConfigureVoiceInput?.();
         return;
       }
-      setDictationBusy("Starting microphone…");
+      setDictationBusy("starting");
       const recording = await startDictation();
-      if (!recording?.recording) throw new Error("Could not start the microphone.");
+      if (!recording?.recording) throw new Error(t("composer.voice.micFailed"));
       setDictation(recording);
     } catch (error) {
-      setDictationError(error instanceof Error ? error.message : "Voice dictation is unavailable.");
+      setDictationError(error instanceof Error ? error.message : t("composer.voice.unavailable"));
       const status = await getDictationStatus();
       if (status) setDictation(status);
     } finally {
@@ -447,7 +470,7 @@ export function Composer(props: Props) {
           <button
             className="shrink-0 opacity-60 hover:opacity-100"
             onClick={() => setAttachNotice(null)}
-            title="Dismiss"
+            title={t("common.dismiss")}
           >
             ✕
           </button>
@@ -482,11 +505,16 @@ export function Composer(props: Props) {
         {/* "/" force-run popup — in-flow above the textarea; rows are the session's
             effective menu only (muted/disabled skills never appear). */}
         {slashQuery !== null && (
-          <div className="px-2 pt-2" data-testid="skill-popup" role="listbox" aria-label="Skills">
+          <div
+            className="px-2 pt-2"
+            data-testid="skill-popup"
+            role="listbox"
+            aria-label={t("composer.skills.aria")}
+          >
             {slashSkills === null ? (
-              <div className="px-2 py-1.5 text-[12px] text-faint">Loading skills…</div>
+              <div className="px-2 py-1.5 text-[12px] text-faint">{t("composer.skills.loading")}</div>
             ) : slashMatches.length === 0 ? (
-              <div className="px-2 py-1.5 text-[12px] text-faint">No matching skills.</div>
+              <div className="px-2 py-1.5 text-[12px] text-faint">{t("composer.skills.noMatches")}</div>
             ) : (
               slashMatches.map((s, i) => (
                 <button
@@ -513,7 +541,7 @@ export function Composer(props: Props) {
         <textarea
           ref={textareaRef}
           className="w-full block px-3.5 pt-3.5 pb-1.5 text-[14.5px]"
-          placeholder={props.placeholder || "Ask the coworker…  (drop or paste files)"}
+          placeholder={props.placeholder || t("composer.placeholder")}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKey}
@@ -527,8 +555,8 @@ export function Composer(props: Props) {
           <div className="relative">
             <button
               className={iconBtn + (attachMenuOpen ? " bg-paper text-ink" : "")}
-              title="Attach"
-              aria-label="Attach"
+              title={t("common.attach")}
+              aria-label={t("common.attach")}
               onClick={() => setAttachMenuOpen((v) => !v)}
             >
               <Icon name="plus" size={17} />
@@ -537,11 +565,11 @@ export function Composer(props: Props) {
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setAttachMenuOpen(false)} />
                 <div className="absolute z-40 bottom-full mb-1 left-0 min-w-[180px] rounded-xl border border-line bg-panel shadow-2xl py-1.5">
-                  {attachItem("image", "Photo or image", () => pickFiles("image/*"))}
-                  {attachItem("file", "PDF", () => pickFiles("application/pdf,.pdf"))}
+                  {attachItem("image", t("composer.attach.image"), () => pickFiles("image/*"))}
+                  {attachItem("file", t("composer.attach.pdf"), () => pickFiles("application/pdf,.pdf"))}
                   {attachItem(
                     "fileCode",
-                    "Other files",
+                    t("composer.attach.other"),
                     () => pickFiles("text/*,.md,.csv,.json,.yaml,.yml,.log,.py,.ts,.tsx,.js,.rs,.go,.toml"),
                   )}
                 </div>
@@ -581,7 +609,9 @@ export function Composer(props: Props) {
             />
           ) : null}
 
-          {dictationBusy === "Transcribing…" && <span className="text-[11.5px] text-accent">Transcribing…</span>}
+          {dictationBusy === "transcribing" && (
+            <span className="text-[11.5px] text-accent">{t("composer.voice.transcribing")}</span>
+          )}
 
           <span className="ml-auto" />
 
@@ -605,10 +635,10 @@ export function Composer(props: Props) {
             <button
               className="pill model-warn chip"
               onClick={() => props.onConnectModel?.()}
-              title="Connect a model"
-              aria-label="No model connected — connect a model"
+              title={t("composer.model.connect")}
+              aria-label={t("composer.model.connectAria")}
             >
-              <span className="pill-label">No model</span>
+              <span className="pill-label">{t("composer.model.none")}</span>
               <span className="model-warn-ico" aria-hidden>⚠</span>
             </button>
           ) : modelsLoaded ? (
@@ -618,9 +648,9 @@ export function Composer(props: Props) {
               className="pill chip text-faint cursor-default"
               disabled
               data-testid="models-loading"
-              title="Fetching the model list from the server"
+              title={t("composer.model.loadingTitle")}
             >
-              <span className="pill-label">Loading models…</span>
+              <span className="pill-label">{t("composer.model.loading")}</span>
             </button>
           ))}
 
@@ -636,14 +666,20 @@ export function Composer(props: Props) {
               onClick={() => void toggleDictation()}
               disabled={!!dictationBusy}
               title={
-                dictationBusy ||
+                dictationBusyLabel ||
                 (dictation?.recording
-                  ? "Stop recording and transcribe"
+                  ? t("composer.voice.stopAndTranscribe")
                   : voiceReady
-                    ? "Start local voice dictation"
-                    : "Configure Voice Input in Settings")
+                    ? t("composer.voice.start")
+                    : t("composer.voice.configure"))
               }
-              aria-label={dictation?.recording ? "Stop dictation" : voiceReady ? "Start dictation" : "Configure Voice Input in Settings"}
+              aria-label={
+                dictation?.recording
+                  ? t("composer.voice.stopAria")
+                  : voiceReady
+                    ? t("composer.voice.startAria")
+                    : t("composer.voice.configure")
+              }
               aria-disabled={!voiceReady && !dictation?.recording}
             >
               <Icon name={dictation?.recording ? "stop" : "mic"} size={16} />
@@ -653,7 +689,7 @@ export function Composer(props: Props) {
           {/* send / stop */}
           {props.running ? (
             <button className="btn danger" onClick={props.onInterrupt}>
-              ⏹ Stop
+              {t("composer.stop")}
             </button>
           ) : (
             <button
@@ -665,8 +701,8 @@ export function Composer(props: Props) {
               }
               onClick={submit}
               disabled={!props.connected || !!dictation?.recording || !!dictationBusy}
-              title={needsModel ? "Connect a model to send" : undefined}
-              aria-label="Send"
+              title={needsModel ? t("composer.model.connectToSend") : undefined}
+              aria-label={t("composer.send")}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 19V5M5 12l7-7 7 7" />
@@ -676,7 +712,9 @@ export function Composer(props: Props) {
         </div>
       </div>
       <span className="sr-only" role="status" aria-live="polite">
-        {dictation?.recording ? `Listening, ${recordingTime}` : dictationBusy || ""}
+        {dictation?.recording
+          ? t("composer.voice.listening", { time: recordingTime })
+          : dictationBusyLabel || ""}
       </span>
     </div>
   );
@@ -699,6 +737,7 @@ function UsageChip({
   model: string;
   modelLabels?: Record<string, string>;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const total = totalTokens(usage);
   const pct = contextWindow
@@ -707,7 +746,7 @@ function UsageChip({
   // Settings can hide the bar; without a known window there is nothing to fill either.
   const showBar = pct !== null && contextBar === true;
   const labelFor = (id: string) =>
-    id === "unknown" ? "Unknown model" : modelLabels?.[id] || shortModel(id);
+    id === "unknown" ? t("composer.usage.unknownModel") : modelLabels?.[id] || shortModel(id);
   // One field per line, session-summed (owner ask 2026-07-28). Values are cumulative
   // across the whole session, never just the last turn; "Input" is the fresh
   // (uncached) share — the cached share sits in the cache rows at its own price.
@@ -724,11 +763,11 @@ function UsageChip({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Token usage"
+        aria-label={t("composer.usage.aria")}
         title={
           showBar
-            ? `Context window ${pct}% full · ${formatTokens(total)} tokens this session`
-            : `Token usage this session: ${formatTokens(total)}`
+            ? t("composer.usage.titleWithBar", { pct: pct as number, total: formatTokens(total) })
+            : t("composer.usage.title", { total: formatTokens(total) })
         }
         data-testid="usage-chip"
       >
@@ -757,7 +796,7 @@ function UsageChip({
             {contextWindow ? (
               <div className="mb-2.5">
                 <div className="text-[10.5px] uppercase tracking-[0.06em] text-faint font-semibold mb-1">
-                  Context window
+                  {t("composer.usage.contextWindow")}
                 </div>
                 <div className="h-1.5 rounded-full bg-line overflow-hidden">
                   <div
@@ -766,19 +805,23 @@ function UsageChip({
                   />
                 </div>
                 <div className="mt-1 text-[11.5px] text-muted tabular-nums">
-                  {formatTokens(usage.context)} of {formatTokens(contextWindow)} · {pct}%
+                  {t("composer.usage.contextOf", {
+                    used: formatTokens(usage.context),
+                    total: formatTokens(contextWindow),
+                    pct: pct as number,
+                  })}
                 </div>
               </div>
             ) : usage.context > 0 ? (
               <div className="mb-2.5 text-[11.5px] text-muted tabular-nums">
-                In context now: {formatTokens(usage.context)} tokens
+                {t("composer.usage.inContext", { used: formatTokens(usage.context) })}
               </div>
             ) : null}
             <div className="text-[10.5px] uppercase tracking-[0.06em] text-faint font-semibold mb-1">
-              Session totals
+              {t("composer.usage.sessionTotals")}
             </div>
             <div className="flex flex-col gap-1.5">
-              {Object.entries(usage.byModel).map(([id, t]) => (
+              {Object.entries(usage.byModel).map(([id, tok]) => (
                 <div key={id}>
                   <div className="text-[12px] text-ink font-medium truncate" title={id}>
                     {labelFor(id)}
@@ -788,28 +831,33 @@ function UsageChip({
                       read as components: uncached + cache reads + cache writes = total.
                       Without one (Ollama, compat vendors), plain "Input" says it all. */}
                   <div className="mt-0.5 flex flex-col gap-0.5">
-                    {t.cache_read + t.cache_write > 0 ? (
+                    {tok.cache_read + tok.cache_write > 0 ? (
                       <>
-                        {stat("Uncached input", t.input)}
-                        {stat("Cache reads", t.cache_read)}
-                        {stat("Cache writes", t.cache_write)}
-                        {stat("Total input", t.input + t.cache_read + t.cache_write)}
+                        {stat(t("composer.usage.uncachedInput"), tok.input)}
+                        {stat(t("composer.usage.cacheReads"), tok.cache_read)}
+                        {stat(t("composer.usage.cacheWrites"), tok.cache_write)}
+                        {stat(
+                          t("composer.usage.totalInput"),
+                          tok.input + tok.cache_read + tok.cache_write,
+                        )}
                       </>
                     ) : (
-                      stat("Input", t.input)
+                      stat(t("composer.usage.input"), tok.input)
                     )}
-                    {stat("Output", t.output)}
+                    {stat(t("composer.usage.output"), tok.output)}
                   </div>
                 </div>
               ))}
             </div>
             <div className="mt-2 pt-2 border-t border-line flex items-baseline justify-between text-[11.5px]">
-              <span className="text-faint">Total</span>
-              <span className="text-ink tabular-nums">{formatTokens(total)} tokens</span>
+              <span className="text-faint">{t("composer.usage.total")}</span>
+              <span className="text-ink tabular-nums">
+                {t("composer.usage.totalTokens", { total: formatTokens(total) })}
+              </span>
             </div>
             {model && !modelLabels?.[model] && contextWindow === undefined && (
               <div className="mt-1 text-[10.5px] text-faint leading-snug">
-                Context meter unavailable for custom models.
+                {t("composer.usage.customModelNote")}
               </div>
             )}
           </div>
@@ -833,8 +881,10 @@ function ModeMenu({
   unattended?: boolean;
   onUnattendedChange?: (on: boolean) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
-  const current = PERMISSION_OPTIONS.find((o) => o.value === mode);
+  const options = permissionOptions(t);
+  const current = options.find((o) => o.value === mode);
   return (
     <div className="relative">
       {/* Borderless, and it names the CHOSEN mode (owner ask 2026-07-11, competitor composer
@@ -845,10 +895,10 @@ function ModeMenu({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Mode"
+        aria-label={t("composer.mode.aria")}
         title={
-          `Mode: ${current?.label || mode}` +
-          (unattended ? " · approvals go to the Inbox" : "")
+          t("composer.mode.title", { mode: current?.label || mode }) +
+          (unattended ? t("composer.mode.unattendedSuffix") : "")
         }
       >
         {current?.label || mode}
@@ -862,7 +912,7 @@ function ModeMenu({
             role="menu"
             data-testid="mode-menu"
           >
-            {PERMISSION_OPTIONS.map((o) => (
+            {options.map((o) => (
               <button
                 key={o.value}
                 className="w-full flex flex-col items-start px-2.5 py-1.5 rounded-lg text-left hover:bg-paper"
@@ -887,15 +937,15 @@ function ModeMenu({
                 <div className="my-1 border-t border-line" />
                 <div className="flex items-center gap-2 px-2.5 py-1.5">
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[13px] text-ink">Send approvals to Inbox</span>
+                    <span className="block text-[13px] text-ink">{t("composer.mode.unattended")}</span>
                     <span className="block text-[11px] text-faint leading-snug">
-                      Approvals &amp; questions go to the Inbox; the agent keeps working.
+                      {t("composer.mode.unattendedDesc")}
                     </span>
                   </span>
                   <Toggle
                     checked={!!unattended}
                     onChange={onUnattendedChange}
-                    title="Send approvals to the Inbox"
+                    title={t("composer.mode.unattendedToggle")}
                   />
                 </div>
               </>

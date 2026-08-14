@@ -35,6 +35,7 @@ import {
   type DictationDownloadProgress,
   type DictationStatus,
 } from "../tauri";
+import { LANGS, useLangPref, useT, type TFn } from "../i18n";
 import { useThemePref } from "../theme";
 import { Icon } from "./Icon";
 import { PanelHead } from "./IntegrationsView";
@@ -63,17 +64,17 @@ const BTN_ACCENT = "text-[12.5px] px-3 py-2 rounded-lg bg-accent text-white shri
 const BTN_BORDERED =
   "text-[12.5px] px-3 py-2 rounded-lg border border-line bg-paper hover:border-lineStrong shrink-0";
 
+// The label is the settings.tabs.<key> i18n key — resolved at render time in the nav below.
 const SET_TABS: {
   key: SetTab;
-  label: string;
   icon: "sliders" | "code" | "mic" | "archive" | "sparkle" | "book";
 }[] = [
-  { key: "appearance", label: "General", icon: "sliders" },
-  { key: "models", label: "Models", icon: "code" },
-  { key: "skills", label: "Skills", icon: "book" },
-  { key: "voice", label: "Voice input", icon: "mic" },
-  { key: "memory", label: "Memory", icon: "archive" },
-  { key: "personas", label: "Personas", icon: "sparkle" },
+  { key: "appearance", icon: "sliders" },
+  { key: "models", icon: "code" },
+  { key: "skills", icon: "book" },
+  { key: "voice", icon: "mic" },
+  { key: "memory", icon: "archive" },
+  { key: "personas", icon: "sparkle" },
 ];
 
 export function SettingsView({
@@ -87,6 +88,7 @@ export function SettingsView({
   // prefilled — the worker builds the skill and proposes it via save_skill.
   onCreateSkill?: (description: string) => void;
 }) {
+  const t = useT();
   // Personas is flag-gated (hidden for launch) — filter the tab AND coerce a stale
   // deep-link to it (openSettings("personas") callers) so the page never opens on a
   // section with no nav entry.
@@ -99,20 +101,20 @@ export function SettingsView({
     <main className="flex-1 min-w-0 flex bg-paper">
       <nav className="page-subnav w-[208px] shrink-0 border-r border-line bg-panel/40 px-3 py-4">
         <div className="px-2 text-[13.5px] font-semibold mb-3 flex items-center gap-2">
-          <Icon name="gear" size={16} /> Settings
+          <Icon name="gear" size={16} /> {t("common.settings")}
         </div>
-        {tabs.map((t) => {
-          const active = tab === t.key;
+        {tabs.map((tabDef) => {
+          const active = tab === tabDef.key;
           return (
             <button
-              key={t.key}
+              key={tabDef.key}
               className={
                 "w-full text-left px-2.5 py-2 rounded-lg text-[13px] flex items-center gap-2 " +
                 (active ? "bg-paper text-accent font-medium" : "text-muted hover:bg-paper hover:text-ink")
               }
-              onClick={() => setTab(t.key)}
+              onClick={() => setTab(tabDef.key)}
             >
-              <Icon name={t.icon} size={15} /> {t.label}
+              <Icon name={tabDef.icon} size={15} /> {t(`settings.tabs.${tabDef.key}`)}
             </button>
           );
         })}
@@ -124,10 +126,7 @@ export function SettingsView({
             <AppearanceSection />
           ) : tab === "models" ? (
             <section>
-              <PanelHead
-                title="Models"
-                sub="Providers and the models offered in the composer's picker. Keys are stored only on this computer."
-              />
+              <PanelHead title={t("settings.models.title")} sub={t("settings.models.sub")} />
               <ModelsTab />
               {/* Token savings is model-spend behavior, so it lives here (UX-021),
                   not under General. */}
@@ -152,8 +151,8 @@ export function SettingsView({
 }
 
 // -- Voice input: deliberate model provisioning + compatibility + microphone test (§37) --------
-const voiceError = (error: unknown) =>
-  error instanceof Error ? error.message : typeof error === "string" ? error : "Voice Input could not complete that action.";
+const voiceError = (error: unknown, t: TFn) =>
+  error instanceof Error ? error.message : typeof error === "string" ? error : t("settings.voice.genericError");
 
 const formatBytes = (bytes: number) => {
   if (!bytes) return "0 MiB";
@@ -161,6 +160,7 @@ const formatBytes = (bytes: number) => {
 };
 
 function VoiceInputSection() {
+  const t = useT();
   const [status, setStatus] = useState<DictationStatus | null>(null);
   const [progress, setProgress] = useState<DictationDownloadProgress | null>(null);
   const [phase, setPhase] = useState<"idle" | "downloading" | "verifying" | "testing" | "transcribing">("idle");
@@ -192,7 +192,7 @@ function VoiceInputSection() {
           const verified = await verifyDictationModel();
           if (active) publish(verified);
         } catch (verifyError) {
-          if (active) setError(voiceError(verifyError));
+          if (active) setError(voiceError(verifyError, t));
         } finally {
           if (active) setPhase("idle");
         }
@@ -212,7 +212,7 @@ function VoiceInputSection() {
     try {
       publish(await downloadDictationModel());
     } catch (downloadError) {
-      setError(voiceError(downloadError));
+      setError(voiceError(downloadError, t));
       const latest = await getDictationStatus();
       if (latest) publish(latest);
     } finally {
@@ -230,19 +230,19 @@ function VoiceInputSection() {
       publish(await deleteDictationModel());
       await download();
     } catch (repairError) {
-      setError(voiceError(repairError));
+      setError(voiceError(repairError, t));
     }
   };
 
   const remove = async () => {
-    if (!window.confirm("Delete the local Whisper model and disable Voice Input?")) return;
+    if (!window.confirm(t("settings.voice.confirmDelete"))) return;
     setError(null);
     try {
       publish(await deleteDictationModel());
       setTestTranscript("");
       setProgress(null);
     } catch (deleteError) {
-      setError(voiceError(deleteError));
+      setError(voiceError(deleteError, t));
     }
   };
 
@@ -254,7 +254,7 @@ function VoiceInputSection() {
         setPhase("transcribing");
         const transcript = (await stopDictation()).trim();
         setTestTranscript(transcript);
-        if (!transcript) throw new Error("No speech was detected. Try again and speak for a little longer.");
+        if (!transcript) throw new Error(t("settings.voice.noSpeech"));
         publish(await markDictationTestPassed());
       } else {
         setTestTranscript("");
@@ -262,7 +262,7 @@ function VoiceInputSection() {
         publish(await startDictation());
       }
     } catch (testError) {
-      setError(voiceError(testError));
+      setError(voiceError(testError, t));
       const latest = await getDictationStatus();
       if (latest) publish(latest);
     } finally {
@@ -277,38 +277,35 @@ function VoiceInputSection() {
 
   return (
     <section>
-      <PanelHead
-        title="Voice input"
-        sub="Speak naturally in the composer. Recordings and transcripts stay on this device."
-      />
+      <PanelHead title={t("settings.voice.title")} sub={t("settings.voice.sub")} />
 
       {!desktop ? (
-        <div className={CARD + " p-4 text-[13px] text-muted"}>Voice Input setup is available in the OpenWorker desktop app.</div>
+        <div className={CARD + " p-4 text-[13px] text-muted"}>{t("settings.voice.desktopOnly")}</div>
       ) : (
         <div className="space-y-4">
           <div className="rounded-xl border border-green-200 bg-green-50/70 px-4 py-3 text-[12.5px] text-green-800">
-            <span className="font-medium">Private by design.</span> Audio is held in memory only while you record and is transcribed locally.
+            <span className="font-medium">{t("settings.voice.privateTitle")}</span> {t("settings.voice.privateBody")}
           </div>
 
           <div className={CARD}>
             <div className="p-4 flex items-start gap-3">
               <Icon name="code" size={18} className="text-accent mt-0.5" />
               <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium">This device</div>
-                <div className="text-[12px] text-muted mt-1">{status?.device_summary || "Checking compatibility…"}</div>
+                <div className="text-[13.5px] font-medium">{t("settings.voice.thisDevice")}</div>
+                <div className="text-[12px] text-muted mt-1">{status?.device_summary || t("settings.voice.checking")}</div>
                 {status?.compatibility_reason && <div className="text-[12px] text-red-600 mt-1.5">{status.compatibility_reason}</div>}
               </div>
               {status && (
                 <span className={"text-[11.5px] px-2 py-1 rounded-full " + (status.supported ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600")}>
-                  {status.supported ? "● Compatible" : "Unsupported"}
+                  {status.supported ? t("settings.voice.compatible") : t("settings.voice.unsupported")}
                 </span>
               )}
             </div>
             <div className="border-t border-line bg-paper/50 px-4 py-3 grid grid-cols-2 gap-3 text-[12px] text-muted">
-              <div><span className="block text-ink font-medium">Mac</span>macOS 12+ · Apple Silicon M1+</div>
-              <div><span className="block text-ink font-medium">Windows</span>Windows 10 22H2/11 · x64</div>
-              <div><span className="block text-ink font-medium">Memory</span>8 GB recommended</div>
-              <div><span className="block text-ink font-medium">Processor</span>4 CPU cores recommended</div>
+              <div><span className="block text-ink font-medium">{t("settings.voice.reqMac")}</span>{t("settings.voice.reqMacBody")}</div>
+              <div><span className="block text-ink font-medium">{t("settings.voice.reqWindows")}</span>{t("settings.voice.reqWindowsBody")}</div>
+              <div><span className="block text-ink font-medium">{t("settings.voice.reqMemory")}</span>{t("settings.voice.reqMemoryBody")}</div>
+              <div><span className="block text-ink font-medium">{t("settings.voice.reqCpu")}</span>{t("settings.voice.reqCpuBody")}</div>
             </div>
           </div>
 
@@ -316,29 +313,39 @@ function VoiceInputSection() {
             <div className="p-4 flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-accentSoft text-accent grid place-items-center font-semibold">W</div>
               <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium">Whisper Base · English</div>
+                <div className="text-[13.5px] font-medium">{t("settings.voice.modelTitle")}</div>
                 <div className="text-[12px] text-muted mt-0.5">
-                  {status?.model_verified ? `Installed and verified · ${formatBytes(status.model_bytes)}` : `Local voice model · ${formatBytes(status?.model_bytes || 147_964_211)}`}
+                  {status?.model_verified
+                    ? t("settings.voice.modelInstalled", { size: formatBytes(status.model_bytes) })
+                    : t("settings.voice.modelAvailable", { size: formatBytes(status?.model_bytes || 147_964_211) })}
                 </div>
               </div>
               {status?.model_verified ? (
                 <>
-                  <span className="text-[11.5px] px-2 py-1 rounded-full bg-green-50 text-green-700">Verified</span>
-                  <button className={BTN_BORDERED} onClick={() => void repair()}>Repair</button>
-                  <button className="text-[12px] text-red-600 px-2 py-2" onClick={() => void remove()}>Delete</button>
+                  <span className="text-[11.5px] px-2 py-1 rounded-full bg-green-50 text-green-700">{t("settings.voice.verified")}</span>
+                  <button className={BTN_BORDERED} onClick={() => void repair()}>{t("settings.voice.repair")}</button>
+                  <button className="text-[12px] text-red-600 px-2 py-2" onClick={() => void remove()}>{t("common.delete")}</button>
                 </>
               ) : downloading ? (
-                <button className={BTN_BORDERED} onClick={() => void cancelDownload()}>Cancel</button>
+                <button className={BTN_BORDERED} onClick={() => void cancelDownload()}>{t("common.cancel")}</button>
               ) : phase === "verifying" ? (
-                <span className="text-[12px] text-muted">Verifying…</span>
+                <span className="text-[12px] text-muted">{t("settings.voice.verifying")}</span>
               ) : (
-                <button className={BTN_ACCENT} disabled={!status?.supported} onClick={() => void download()}>Download model</button>
+                <button className={BTN_ACCENT} disabled={!status?.supported} onClick={() => void download()}>{t("settings.voice.download")}</button>
               )}
             </div>
             {downloading && (
               <div className="border-t border-line px-4 py-3">
                 <div className="h-1.5 rounded-full bg-line overflow-hidden"><div className="h-full bg-accent transition-all" style={{ width: `${progressPercent}%` }} /></div>
-                <div className="mt-1.5 text-[11.5px] text-muted flex"><span>{formatBytes(progress?.downloaded_bytes || 0)} of {formatBytes(progressTotal)}</span><span className="ml-auto">{progressPercent}%</span></div>
+                <div className="mt-1.5 text-[11.5px] text-muted flex">
+                  <span>
+                    {t("settings.voice.downloadProgress", {
+                      done: formatBytes(progress?.downloaded_bytes || 0),
+                      total: formatBytes(progressTotal),
+                    })}
+                  </span>
+                  <span className="ml-auto">{progressPercent}%</span>
+                </div>
               </div>
             )}
           </div>
@@ -347,17 +354,23 @@ function VoiceInputSection() {
             <div className="p-4 flex items-center gap-3">
               <Icon name="mic" size={18} className={ready ? "text-green-600" : "text-muted"} />
               <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium">Microphone test</div>
+                <div className="text-[13.5px] font-medium">{t("settings.voice.micTest")}</div>
                 <div className="text-[12px] text-muted mt-0.5">
-                  {ready ? "Your microphone and local transcription engine are working." : "Record a short phrase to enable the composer microphone."}
+                  {ready ? t("settings.voice.micReady") : t("settings.voice.micNotReady")}
                 </div>
               </div>
-              {ready && <span className="text-[11.5px] px-2 py-1 rounded-full bg-green-50 text-green-700">● Ready</span>}
+              {ready && <span className="text-[11.5px] px-2 py-1 rounded-full bg-green-50 text-green-700">{t("settings.voice.ready")}</span>}
               <button className={BTN_BORDERED} disabled={!status?.supported || !status?.model_verified || phase === "transcribing"} onClick={() => void toggleTest()}>
-                {status?.recording ? "Stop and check" : phase === "transcribing" ? "Transcribing…" : ready ? "Test again" : "Test microphone"}
+                {status?.recording
+                  ? t("settings.voice.stopAndCheck")
+                  : phase === "transcribing"
+                    ? t("settings.voice.transcribing")
+                    : ready
+                      ? t("settings.voice.testAgain")
+                      : t("settings.voice.testMic")}
               </button>
             </div>
-            {status?.recording && <div className="border-t border-line px-4 py-3 text-[12px] text-accent" role="status">● Listening… speak a short phrase, then stop.</div>}
+            {status?.recording && <div className="border-t border-line px-4 py-3 text-[12px] text-accent" role="status">{t("settings.voice.listening")}</div>}
             {testTranscript && <div className="border-t border-line bg-paper/50 px-4 py-3 text-[13px]">“{testTranscript}”</div>}
           </div>
 
@@ -372,15 +385,13 @@ function VoiceInputSection() {
 // entry point to the Persona Gallery (a screen-sized modal — installs finish back
 // here, disabled pending consent; a gallery install re-mounts the list in place).
 function PersonasSection({ onOpenPersona }: { onOpenPersona?: (id: string) => void }) {
+  const t = useT();
   const [galleryBump, setGalleryBump] = useState(0);
   const [galleryOpen, setGalleryOpen] = useState(false);
 
   return (
     <section>
-      <PanelHead
-        title="Personas"
-        sub="Which coworkers are enabled and shown in the picker, plus installing new persona bundles."
-      />
+      <PanelHead title={t("settings.personas.title")} sub={t("settings.personas.sub")} />
       <PersonasTab key={galleryBump} onOpenPersona={onOpenPersona} />
       <button
         className="mt-6 w-full rounded-xl2 border border-line bg-panel px-4 py-3.5 flex items-center gap-3 text-left hover:border-lineStrong"
@@ -389,12 +400,10 @@ function PersonasSection({ onOpenPersona }: { onOpenPersona?: (id: string) => vo
       >
         <Icon name="sparkle" size={16} className="text-accent shrink-0" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[13.5px] font-medium">Browse the Persona Gallery</span>
-          <span className="block text-[12px] text-muted">
-            Curated coworkers from the OpenWorker team — see what each can do before installing.
-          </span>
+          <span className="block text-[13.5px] font-medium">{t("settings.personas.galleryTitle")}</span>
+          <span className="block text-[12px] text-muted">{t("settings.personas.gallerySub")}</span>
         </span>
-        <span className="text-[12.5px] text-accent shrink-0">Open →</span>
+        <span className="text-[12.5px] text-accent shrink-0">{t("settings.personas.galleryOpen")}</span>
       </button>
       {galleryOpen && (
         <GalleryModal
@@ -408,7 +417,9 @@ function PersonasSection({ onOpenPersona }: { onOpenPersona?: (id: string) => vo
 
 // -- Appearance + app behaviour ------------------------------------------------
 function AppearanceSection() {
+  const t = useT();
   const [theme, setTheme] = useThemePref();
+  const [langPref, setLangPref] = useLangPref();
   const [autostart, setAuto] = useState(false);
   const [keepAwake, setKeep] = useState(false);
   const desktop = isTauri();
@@ -429,18 +440,37 @@ function AppearanceSection() {
 
   return (
     <section>
-      <PanelHead title="General" sub="How OpenWorker looks and behaves on this machine." />
+      <PanelHead title={t("settings.general.title")} sub={t("settings.general.sub")} />
 
       <div className={CARD + " p-4 mb-4"}>
-        <div className={FIELD_LABEL}>Theme</div>
-        <div className="seg mt-2.5" role="radiogroup" aria-label="Appearance">
+        <div className={FIELD_LABEL}>{t("settings.general.theme")}</div>
+        <div className="seg mt-2.5" role="radiogroup" aria-label={t("settings.general.themeAria")}>
           {(["light", "dark", "auto"] as const).map((p) => (
             <button key={p} className={p === theme ? "active" : ""} onClick={() => setTheme(p)}>
-              {p === "light" ? "Light" : p === "dark" ? "Dark" : "Auto"}
+              {t(`settings.general.${p}`)}
             </button>
           ))}
         </div>
-        <div className={FIELD_HELP}>Auto follows your Mac&rsquo;s appearance.</div>
+        <div className={FIELD_HELP}>{t("settings.general.themeHelp")}</div>
+      </div>
+
+      <div className={CARD + " p-4 mb-4"}>
+        <div className={FIELD_LABEL}>{t("settings.general.language")}</div>
+        <div className="seg mt-2.5" role="radiogroup" aria-label={t("settings.general.languageAria")}>
+          <button className={langPref === "auto" ? "active" : ""} onClick={() => setLangPref("auto")}>
+            {t("settings.general.languageAuto")}
+          </button>
+          {LANGS.map((l) => (
+            <button
+              key={l.code}
+              className={langPref === l.code ? "active" : ""}
+              onClick={() => setLangPref(l.code)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <div className={FIELD_HELP}>{t("settings.general.languageHelp")}</div>
       </div>
 
       <SidebarCard />
@@ -453,19 +483,19 @@ function AppearanceSection() {
 
       {desktop && (
         <div className={CARD + " p-4"}>
-          <div className={FIELD_LABEL + " mb-2.5"}>Always-on</div>
+          <div className={FIELD_LABEL + " mb-2.5"}>{t("settings.general.alwaysOn")}</div>
           <label className="flex items-start gap-3 py-2">
             <input type="checkbox" className="mt-0.5" checked={autostart} onChange={(e) => toggleAuto(e.target.checked)} />
             <span>
-              <span className="block text-[13px] text-ink">Open at login</span>
-              <span className="block text-[12px] text-muted">Launch OpenWorker automatically when you sign in.</span>
+              <span className="block text-[13px] text-ink">{t("settings.general.openAtLogin")}</span>
+              <span className="block text-[12px] text-muted">{t("settings.general.openAtLoginHelp")}</span>
             </span>
           </label>
           <label className="flex items-start gap-3 py-2">
             <input type="checkbox" className="mt-0.5" checked={keepAwake} onChange={(e) => toggleKeep(e.target.checked)} />
             <span>
-              <span className="block text-[13px] text-ink">Keep this system awake</span>
-              <span className="block text-[12px] text-muted">Prevent idle sleep so scheduled tasks fire on time.</span>
+              <span className="block text-[13px] text-ink">{t("settings.general.keepAwake")}</span>
+              <span className="block text-[12px] text-muted">{t("settings.general.keepAwakeHelp")}</span>
             </span>
           </label>
         </div>
@@ -475,20 +505,21 @@ function AppearanceSection() {
           every build, the browser dev shell runs the same first-run flow) and, on
           desktop, the manual update check (launch also checks automatically). */}
       <div className={CARD + " p-4 mt-4"}>
-        <div className={FIELD_LABEL + " mb-2"}>Setup &amp; updates</div>
+        <div className={FIELD_LABEL + " mb-2"}>{t("settings.general.setupUpdates")}</div>
         <div className="flex items-center gap-2">
           <button className={BTN_BORDERED} onClick={runSetupAgain}>
-            Run setup again
+            {t("settings.general.runSetupAgain")}
           </button>
           {desktop && <UpdateInline />}
         </div>
-        <div className={FIELD_HELP}>Replays the first-run setup: model, first automation, tips.</div>
+        <div className={FIELD_HELP}>{t("settings.general.runSetupAgainHelp")}</div>
       </div>
     </section>
   );
 }
 
 function TrustedWorkspacesCard() {
+  const t = useT();
   const [workspaces, setWorkspaces] = useState<WorkspaceCommandTrust[] | null>(null);
 
   const refresh = () =>
@@ -501,21 +532,19 @@ function TrustedWorkspacesCard() {
   }, []);
 
   const revoke = async (path: string) => {
-    if (!window.confirm(`Revoke command trust for ${path}?`)) return;
+    if (!window.confirm(t("settings.trusted.confirmRevoke", { path }))) return;
     await setWorkspaceTrusted(path, false);
     refresh();
   };
 
   return (
     <div className={CARD + " p-4 mb-4"} data-testid="trusted-workspaces-card">
-      <div className={FIELD_LABEL}>Trusted workspaces</div>
-      <div className={FIELD_HELP}>
-        Trusted projects may manage their command allowances in .coworker/config.toml.
-      </div>
+      <div className={FIELD_LABEL}>{t("settings.trusted.title")}</div>
+      <div className={FIELD_HELP}>{t("settings.trusted.help")}</div>
       {workspaces === null ? (
-        <div className="text-[12px] text-muted mt-3">Loading…</div>
+        <div className="text-[12px] text-muted mt-3">{t("common.loading")}</div>
       ) : workspaces.length === 0 ? (
-        <div className="text-[12px] text-muted mt-3">No workspaces are trusted.</div>
+        <div className="text-[12px] text-muted mt-3">{t("settings.trusted.none")}</div>
       ) : (
         <div className="mt-3 divide-y divide-line">
           {workspaces.map((workspace) => (
@@ -524,16 +553,21 @@ function TrustedWorkspacesCard() {
                 <div className="text-[12.5px] text-ink break-all">{workspace.workspace}</div>
                 <div className="text-[11.5px] text-muted mt-0.5">
                   {workspace.requested_commands.length
-                    ? `${workspace.requested_commands.length} project command allowance${workspace.requested_commands.length === 1 ? "" : "s"}`
-                    : "No project command allowances currently declared"}
-                  {!workspace.exists ? " · Folder unavailable" : ""}
+                    ? t(
+                        workspace.requested_commands.length === 1
+                          ? "settings.trusted.allowancesOne"
+                          : "settings.trusted.allowancesOther",
+                        { n: workspace.requested_commands.length },
+                      )
+                    : t("settings.trusted.noAllowances")}
+                  {!workspace.exists ? t("settings.trusted.folderMissing") : ""}
                 </div>
               </div>
               <button
                 className="text-[12px] text-red-600 px-2 py-1"
                 onClick={() => void revoke(workspace.workspace)}
               >
-                Revoke
+                {t("common.revoke")}
               </button>
             </div>
           ))}
@@ -544,6 +578,7 @@ function TrustedWorkspacesCard() {
 }
 
 function UpdateInline() {
+  const t = useT();
   const [state, setState] = useState<"idle" | "checking" | "none" | "found" | "installing" | "error">("idle");
   const [version, setVersion] = useState("");
 
@@ -575,7 +610,7 @@ function UpdateInline() {
     <span className="inline-flex items-center gap-2.5">
       {state === "found" ? (
         <button className={BTN_BORDERED} onClick={install} data-testid="settings-update-install">
-          Update to v{version} and restart
+          {t("settings.update.install", { version })}
         </button>
       ) : (
         <button
@@ -584,16 +619,16 @@ function UpdateInline() {
           disabled={state === "checking" || state === "installing"}
           data-testid="settings-update-check"
         >
-          {state === "checking" ? "Checking…" : "Check for updates"}
+          {state === "checking" ? t("common.checking") : t("settings.update.check")}
         </button>
       )}
       {(state === "none" || state === "error" || state === "installing") && (
         <span className="text-[12px] text-muted">
           {state === "none"
-            ? "You're on the latest version."
+            ? t("settings.update.latest")
             : state === "error"
-              ? "Couldn't check right now — try again later."
-              : "Downloading — OpenWorker restarts by itself when it's ready."}
+              ? t("settings.update.error")
+              : t("settings.update.installing")}
         </span>
       )}
     </span>
@@ -610,6 +645,7 @@ function UpdateInline() {
 // without native PDF support. (Long-history spend is handled by auto-compaction —
 // the CompactionCard below, OPE-27.)
 function TokenSavingsCard() {
+  const t = useT();
   const [pdf, setPdf] = useState<PdfSettings | null>(null);
 
   useEffect(() => {
@@ -632,36 +668,34 @@ function TokenSavingsCard() {
   if (!pdf) return null;
   return (
     <div className={CARD + " p-4 mb-4"} data-testid="token-savings-card">
-      <div className={FIELD_LABEL}>Token savings</div>
-      <div className={FIELD_HELP}>
-        PDF attachments travel with every turn of a conversation, so large documents multiply
-        what you spend on tokens.
-      </div>
+      <div className={FIELD_LABEL}>{t("settings.tokenSavings.title")}</div>
+      <div className={FIELD_HELP}>{t("settings.tokenSavings.help")}</div>
 
-      <div className="mt-3 text-[13px] text-ink">PDFs on models without native PDF support</div>
-      <div className="seg mt-2" role="radiogroup" aria-label="PDF fallback" data-testid="pdf-fallback">
+      <div className="mt-3 text-[13px] text-ink">{t("settings.tokenSavings.pdfFallback")}</div>
+      <div
+        className="seg mt-2"
+        role="radiogroup"
+        aria-label={t("settings.tokenSavings.pdfFallbackAria")}
+        data-testid="pdf-fallback"
+      >
         <button
           className={pdf.pdf_fallback === "text" ? "active" : ""}
           onClick={() => save({ pdf_fallback: "text" })}
         >
-          Extract text
+          {t("settings.tokenSavings.extractText")}
         </button>
         <button
           className={pdf.pdf_fallback === "images" ? "active" : ""}
           onClick={() => save({ pdf_fallback: "images" })}
         >
-          Send page images
+          {t("settings.tokenSavings.sendImages")}
         </button>
       </div>
-      <div className={FIELD_HELP}>
-        Claude, GPT and Gemini read PDFs natively — this only applies to models that
-        don&rsquo;t (GLM, Kimi, DeepSeek, local models…). Text extraction is cheapest; page
-        images cost more tokens and need a vision-capable model.
-      </div>
+      <div className={FIELD_HELP}>{t("settings.tokenSavings.pdfFallbackHelp")}</div>
 
       <div className="mt-3 flex items-center gap-5">
         <label className="flex items-center gap-2.5">
-          <span className="text-[13px] text-ink">Max pages</span>
+          <span className="text-[13px] text-ink">{t("settings.tokenSavings.maxPages")}</span>
           <input
             type="number"
             min={1}
@@ -673,7 +707,7 @@ function TokenSavingsCard() {
           />
         </label>
         <label className="flex items-center gap-2.5">
-          <span className="text-[13px] text-ink">Max size</span>
+          <span className="text-[13px] text-ink">{t("settings.tokenSavings.maxSize")}</span>
           <input
             type="number"
             min={1}
@@ -683,13 +717,10 @@ function TokenSavingsCard() {
             className="w-16 px-2 py-1.5 rounded-lg border border-line bg-paper text-[13px] text-ink outline-none focus:border-accent"
             onChange={(e) => save({ pdf_max_mb: Math.max(1, Math.min(Number(e.target.value) || 10, 10)) })}
           />
-          <span className="text-[12.5px] text-muted">MB</span>
+          <span className="text-[12.5px] text-muted">{t("settings.tokenSavings.mb")}</span>
         </label>
       </div>
-      <div className={FIELD_HELP}>
-        PDFs over these limits are not attached — you&rsquo;ll see a notice in the composer
-        instead.
-      </div>
+      <div className={FIELD_HELP}>{t("settings.tokenSavings.limitsHelp")}</div>
     </div>
   );
 }
@@ -699,6 +730,7 @@ function TokenSavingsCard() {
 // limit, so work continues instead of hitting a raw provider error. Two spec'd
 // overrides (trigger % + token cap) and the summarizer-model pin — nothing more.
 function CompactionCard() {
+  const t = useT();
   const [cfg, setCfg] = useState<CompactionSettings | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [labels, setLabels] = useState<Record<string, string>>({});
@@ -732,16 +764,12 @@ function CompactionCard() {
   const modelLabel = (id: string) => labels[id]?.split(" · ")[0] || id;
   return (
     <div className={CARD + " p-4 mb-4"} data-testid="compaction-card">
-      <div className={FIELD_LABEL}>Context compaction</div>
-      <div className={FIELD_HELP}>
-        Long sessions are compacted automatically: older turns are summarized so the
-        coworker keeps working instead of running out of context. Your visible transcript
-        is never changed — a small marker shows where compaction happened.
-      </div>
+      <div className={FIELD_LABEL}>{t("settings.compaction.title")}</div>
+      <div className={FIELD_HELP}>{t("settings.compaction.help")}</div>
 
       <div className="mt-3 flex items-center gap-5 flex-wrap">
         <label className="flex items-center gap-2.5">
-          <span className="text-[13px] text-ink">Compact at</span>
+          <span className="text-[13px] text-ink">{t("settings.compaction.compactAt")}</span>
           <input
             type="number"
             min={10}
@@ -756,10 +784,10 @@ function CompactionCard() {
               })
             }
           />
-          <span className="text-[12.5px] text-muted">% of the context window</span>
+          <span className="text-[12.5px] text-muted">{t("settings.compaction.pctOfWindow")}</span>
         </label>
         <label className="flex items-center gap-2.5">
-          <span className="text-[13px] text-ink">or at</span>
+          <span className="text-[13px] text-ink">{t("settings.compaction.orAt")}</span>
           <input
             type="number"
             min={10_000}
@@ -777,23 +805,20 @@ function CompactionCard() {
               })
             }
           />
-          <span className="text-[12.5px] text-muted">tokens, whichever is smaller</span>
+          <span className="text-[12.5px] text-muted">{t("settings.compaction.tokensWhichever")}</span>
         </label>
       </div>
-      <div className={FIELD_HELP}>
-        The cap makes very-large-context models compact early — quality and speed degrade
-        well before their nominal limit.
-      </div>
+      <div className={FIELD_HELP}>{t("settings.compaction.capHelp")}</div>
 
       <div className="mt-3 flex items-center gap-2.5">
-        <span className="text-[13px] text-ink">Summarizer model</span>
+        <span className="text-[13px] text-ink">{t("settings.compaction.summarizer")}</span>
         <select
           value={cfg.compaction_model}
           data-testid="compaction-model"
           className="px-2 py-1.5 rounded-lg border border-line bg-paper text-[13px] text-ink outline-none focus:border-accent"
           onChange={(e) => save({ compaction_model: e.target.value })}
         >
-          <option value="">Session&rsquo;s own model (default)</option>
+          <option value="">{t("settings.compaction.sessionModel")}</option>
           {models.map((m) => (
             <option key={m} value={m}>
               {modelLabel(m)}
@@ -801,10 +826,7 @@ function CompactionCard() {
           ))}
         </select>
       </div>
-      <div className={FIELD_HELP}>
-        The summary is written by this model. The default follows whatever model the
-        session is using.
-      </div>
+      <div className={FIELD_HELP}>{t("settings.compaction.summarizerHelp")}</div>
     </div>
   );
 }
@@ -813,6 +835,7 @@ function CompactionCard() {
 // The chip's bar is context-window occupancy; the session total (unbounded) lives in
 // the popover. Some people would rather not watch a meter at all, hence the toggle.
 function ContextBarCard() {
+  const t = useT();
   const [shown, setShown] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -829,7 +852,7 @@ function ContextBarCard() {
   if (shown === null) return null;
   return (
     <div className={CARD + " p-4 mb-4"} data-testid="context-bar-card">
-      <div className={FIELD_LABEL}>Composer</div>
+      <div className={FIELD_LABEL}>{t("settings.composer.title")}</div>
       <label className="flex items-start gap-3 py-2">
         <input
           type="checkbox"
@@ -839,12 +862,8 @@ function ContextBarCard() {
           onChange={(e) => save(e.target.checked)}
         />
         <span>
-          <span className="block text-[13px] text-ink">Show the context window bar</span>
-          <span className="block text-[12px] text-muted">
-            A small meter showing how full the model&rsquo;s context window is. Turn it off
-            to show this session&rsquo;s token total instead; either way the full breakdown
-            is one click away.
-          </span>
+          <span className="block text-[13px] text-ink">{t("settings.composer.contextBar")}</span>
+          <span className="block text-[12px] text-muted">{t("settings.composer.contextBarHelp")}</span>
         </span>
       </label>
     </div>
@@ -852,6 +871,7 @@ function ContextBarCard() {
 }
 
 function SidebarCard() {
+  const t = useT();
   const [peek, setPeek] = useState<number | null>(null);
 
   useEffect(() => {
@@ -869,9 +889,9 @@ function SidebarCard() {
   if (peek === null) return null;
   return (
     <div className={CARD + " p-4 mb-4"}>
-      <div className={FIELD_LABEL}>Sidebar</div>
+      <div className={FIELD_LABEL}>{t("settings.sidebar.title")}</div>
       <label className="flex items-center gap-3 mt-2.5">
-        <span className="text-[13px] text-ink">Conversations shown per coworker</span>
+        <span className="text-[13px] text-ink">{t("settings.sidebar.perCoworker")}</span>
         <input
           type="number"
           min={1}
@@ -881,9 +901,7 @@ function SidebarCard() {
           onChange={(e) => save(Number(e.target.value))}
         />
       </label>
-      <div className={FIELD_HELP}>
-        Longer lists collapse behind &ldquo;Show more&rdquo;. Applies per coworker and per project.
-      </div>
+      <div className={FIELD_HELP}>{t("settings.sidebar.help")}</div>
     </div>
   );
 }
@@ -891,6 +909,7 @@ function SidebarCard() {
 // -- Files (scratch location) — one card inside General (UX-021: a single option
 // doesn't earn its own tab) -----------------------------------------------------
 function FilesCard() {
+  const t = useT();
   const [settings, setSettings] = useState<ModelSettings | null>(null);
   const [scratchDraft, setScratchDraft] = useState("");
   const [scratchMsg, setScratchMsg] = useState<string | null>(null);
@@ -911,10 +930,10 @@ function FilesCard() {
     setScratchMsg(null);
     const res = await setScratchBase(scratchDraft.trim());
     if (res.ok) {
-      setScratchMsg("Saved. New conversations will use this location.");
+      setScratchMsg(t("settings.files.saved"));
       refresh();
     } else {
-      setScratchMsg(res.error || "Could not use that location.");
+      setScratchMsg(res.error || t("settings.files.saveFailed"));
     }
   };
   const browseScratch = async () => {
@@ -926,12 +945,12 @@ function FilesCard() {
 
   return (
     <div className={CARD + " p-4 mb-4"}>
-      <div className={FIELD_LABEL}>Files</div>
+      <div className={FIELD_LABEL}>{t("settings.files.title")}</div>
         <div className="flex items-center gap-2 mt-2.5">
           <input
             className={INPUT}
             type="text"
-            placeholder="~/OpenWorker"
+            placeholder={t("settings.files.placeholder")}
             value={scratchDraft}
             spellCheck={false}
             autoComplete="off"
@@ -939,18 +958,15 @@ function FilesCard() {
             onKeyDown={(e) => e.key === "Enter" && saveScratch()}
           />
           {desktop && (
-            <button className={BTN_BORDERED} onClick={browseScratch} title="Pick a folder">
-              Browse
+            <button className={BTN_BORDERED} onClick={browseScratch} title={t("settings.files.pickFolder")}>
+              {t("common.browse")}
             </button>
           )}
           <button className={BTN_ACCENT} onClick={saveScratch} disabled={!scratchDraft.trim()}>
-            Save
+            {t("common.save")}
           </button>
         </div>
-      <div className={FIELD_HELP}>
-        Each conversation gets its own folder under this location. Existing conversations keep their current
-        folder; you can grant access to more folders inside any conversation.
-      </div>
+      <div className={FIELD_HELP}>{t("settings.files.help")}</div>
       {scratchMsg && <div className="text-[12.5px] text-muted mt-2.5">{scratchMsg}</div>}
     </div>
   );

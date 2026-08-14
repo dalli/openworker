@@ -1,0 +1,1429 @@
+{
+  "common": {
+    "allow": "Allow",
+    "archive": "Archive",
+    "attach": "Attach",
+    "browse": "Browse",
+    "cancel": "Cancel",
+    "checking": "Checking…",
+    "clear": "Clear",
+    "connect": "Connect",
+    "connectors": "Connectors",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "hide": "Hide",
+    "inbox": "Inbox",
+    "loading": "Loading…",
+    "newSession": "New session",
+    "next": "Next",
+    "pin": "Pin",
+    "remove": "Remove",
+    "rename": "Rename",
+    "revoke": "Revoke",
+    "save": "Save",
+    "search": "Search",
+    "settings": "Settings",
+    "showMore": "Show more",
+    "signIn": "Sign in",
+    "unarchive": "Unarchive",
+    "unpin": "Unpin"
+  },
+
+  "app": {
+    "boot": {
+      "restoring": "Restoring your session…",
+      "starting": "Starting OpenWorker…"
+    },
+    "toast": {
+      "started": "Automation started",
+      "fallbackTitle": "Automation",
+      "runLine": "{{title}} · {{time}} run",
+      "viewRun": "View run ›"
+    },
+    "topbar": {
+      "showSidebar": "Show sidebar",
+      "showSidebarShortcut": "Show sidebar (⌘B)",
+      "artifacts": "Artifacts",
+      "artifactsTitle": "Show files this conversation produced",
+      "showRail": "Show side panel",
+      "hideRail": "Hide side panel"
+    },
+    "runBanner": {
+      "label": "Scheduled run",
+      "startedBy": "· started by an automation",
+      "back": "← Back to runs"
+    },
+    "hero": {
+      "chat": "How can I help?",
+      "build": "Let's build something.",
+      "tryATask": "Try a task"
+    },
+    "suggestions": {
+      "tests": "Run the test suite and summarize any failures.",
+      "overview": "Read the project and give me a 5-bullet overview.",
+      "fixBuild": "Find and fix the failing build."
+    },
+    "notice": {
+      "maxIterations": "Stopped: max iterations reached.",
+      "modelSwitched": "Model switched",
+      "contextCompacted": "Context compacted",
+      "interrupted": "Interrupted.",
+      "error": "Error: {{error}}",
+      "unknownError": "unknown",
+      "inputRejected": "That message was rejected."
+    },
+    "placeholder": {
+      "code": "Ask the coder to build, fix, or explain…  (drop or paste files)",
+      "chat": "Ask anything…  (drop or paste files)",
+      "cowork": "Ask the coworker…  (drop or paste files)"
+    },
+    "skillPrefill": {
+      "described": "Build a new skill for me: {{description}}",
+      "blank": "Build a new skill for me: (describe what the skill should do)"
+    },
+    "jumpToLatest": "Jump to latest",
+    "compacting": "Compacting context…",
+    "waiting": "Waiting for agent..."
+  },
+
+  "sidebar": {
+    "badge": {
+      "attention": "{{n}} awaiting your attention",
+      "newRuns": "{{n}} new runs",
+      "newRunsFailed": "{{n}} new runs — the latest failed"
+    },
+    "live": {
+      "working": "Working now",
+      "sleeping": "Sleeping (will wake itself)"
+    },
+    "origin": {
+      "slack": "From Slack"
+    },
+    "age": {
+      "now": "now",
+      "minutes": "{{n}}m",
+      "hours": "{{n}}h",
+      "days": "{{n}}d",
+      "weeks": "{{n}}w",
+      "months": "{{n}}mo",
+      "years": "{{n}}y"
+    },
+    "rowMenu": {
+      "open": "Session actions",
+      "confirmDelete": "Delete?",
+      "confirmDeleteTitle": "Click again to permanently delete"
+    },
+    "collapse": {
+      "dock": "Dock sidebar",
+      "dockShortcut": "Dock sidebar (⌘B)",
+      "collapse": "Collapse sidebar",
+      "collapseShortcut": "Collapse sidebar (⌘B)"
+    },
+    "band": {
+      "pinned": "Pinned",
+      "scheduled": "Scheduled",
+      "recent": "Recent",
+      "projects": "Projects"
+    },
+    "automations": "Automations",
+    "activity": "Activity",
+    "groupFilter": {
+      "open": "Group & filter conversations",
+      "openAria": "Group and filter conversations",
+      "groupBy": "Group by",
+      "persona": "Persona",
+      "chronological": "Chronological",
+      "filterBy": "Filter by coworker",
+      "noneChecked": "None checked shows all."
+    },
+    "projects": {
+      "new": "New project",
+      "empty": "No projects yet — start one with the + above.",
+      "emptyFolder": "No conversations in this project yet."
+    },
+    "sessions": {
+      "none": "No conversations yet.",
+      "noMatches": "No matching conversations.",
+      "showMoreCount": "Show more ({{n}})",
+      "showNMore": "Show {{n}} more",
+      "showLess": "Show less",
+      "archived": "Archived ({{n}})"
+    },
+    "account": {
+      "cloudSuffix": "{{email}} · OpenWorker Cloud",
+      "notSignedIn": "Not signed in",
+      "signInPitch": "Not signed in — one-click connections need OpenWorker Cloud",
+      "signInCloud": "Sign in to OpenWorker Cloud",
+      "signOut": "Sign out",
+      "signedInTitle": "Signed in to OpenWorker Cloud",
+      "ariaSignedIn": "Account: {{email}}",
+      "ariaSignedOut": "Account: not signed in",
+      "inboxPending": "Inbox — {{n}} items need you"
+    },
+    "newSplit": {
+      "pickPersona": "Start with a specific persona",
+      "pickPersonaAria": "Choose a persona",
+      "startAs": "Start a session as",
+      "managePersonas": "Manage personas…"
+    }
+  },
+
+  "onboarding": {
+    "tools": {
+      "outlook": {
+        "benefit": "Stay on top of email",
+        "detail": "Outlook — triage mail, draft replies, run your calendar."
+      },
+      "slack": {
+        "benefit": "Keep up with Slack",
+        "detail": "Slack — catch up, answer mentions, post updates."
+      },
+      "github": {
+        "benefit": "Ship code",
+        "detail": "GitHub — review PRs, watch issues, reply to @mentions."
+      },
+      "notion": {
+        "benefit": "Keep your notes in reach",
+        "detail": "Notion — search pages, query databases, draft docs."
+      },
+      "hubspot": {
+        "benefit": "Keep the CRM current",
+        "detail": "HubSpot — update deals, log notes, prep calls."
+      },
+      "attio": {
+        "benefit": "Track every relationship",
+        "detail": "Attio — search records, read timelines, log notes."
+      }
+    },
+    "model": {
+      "title": "Welcome to OpenWorker",
+      "sub": "Pick a model provider to get started — OpenWorker runs on your own key, and your key and your data stay on this computer.",
+      "skip": "Skip setup",
+      "skipWarning": "Nothing works without a model —",
+      "skipAnyway": "skip anyway",
+      "footnote": "Models can be enabled or hidden anytime in Settings ▸ Models."
+    },
+    "step2": {
+      "title": "Connect your everyday tools",
+      "sub": "Chat can only advise. Connected, your coworker does the actual work:",
+      "connected": "✓ Connected",
+      "checkBrowser": "Check your browser…",
+      "googleSoonTitle": "Gmail & Google Calendar",
+      "googleSoonDetail": "Coming soon — pending Google’s app verification.",
+      "comingSoon": "Coming soon",
+      "signInTitle": "Sign in for one-click connections",
+      "signInBody": "OpenWorker handles the OAuth for 20+ tools — no dev consoles, no pasted keys. Tokens stay on this computer.",
+      "openingBrowser": "Opening browser…",
+      "waiting": "Waiting…",
+      "signedIn": "🎉 You’re signed in",
+      "signedInAs": "🎉 You’re signed in as {{account}}",
+      "signedInBody": "Connect a tool above with one click — or add them anytime later from the Connectors page.",
+      "continueWithout": "Continue without sign-in",
+      "footnote": "30+ more tools on the Connectors page — add or remove anytime. Tokens stay on this computer."
+    },
+    "done": {
+      "title": "You're set up",
+      "sub": "Two good ways to start:",
+      "automationTitle": "Create your first automation",
+      "automationSub": "A weekly digest, a morning brief — pick a template, running in two minutes.",
+      "workTitle": "Start working with Coworker",
+      "workSub": "Open a session and just ask — analyze files, draft, research, build.",
+      "footnote": "Replay this setup anytime: Settings ▸ Appearance ▸ Run setup again."
+    }
+  },
+
+  "composer": {
+    "placeholder": "Ask the coworker…  (drop or paste files)",
+    "mode": {
+      "aria": "Mode",
+      "title": "Mode: {{mode}}",
+      "unattendedSuffix": " · approvals go to the Inbox",
+      "discuss": "Discuss",
+      "discussDesc": "Chat and explore — no edits or commands",
+      "interactive": "Ask for approval",
+      "interactiveDesc": "Ask before edits and commands",
+      "auto": "Full access",
+      "autoDesc": "Run everything without asking",
+      "unattended": "Send approvals to Inbox",
+      "unattendedDesc": "Approvals & questions go to the Inbox; the agent keeps working.",
+      "unattendedToggle": "Send approvals to the Inbox"
+    },
+    "attach": {
+      "image": "Photo or image",
+      "pdf": "PDF",
+      "other": "Other files",
+      "tooBig": "{{name}} skipped — {{size}} MB is over your {{limit}} MB limit (Settings → Token savings)",
+      "tooManyPages": "{{name}} skipped — {{pages}} pages is over your {{limit}}-page limit (Settings → Token savings)",
+      "unreadable": "{{name}} skipped — {{error}}",
+      "unreadableFallback": "could not read PDF"
+    },
+    "skills": {
+      "aria": "Skills",
+      "loading": "Loading skills…",
+      "noMatches": "No matching skills."
+    },
+    "model": {
+      "none": "No model",
+      "connect": "Connect a model",
+      "connectAria": "No model connected — connect a model",
+      "connectToSend": "Connect a model to send",
+      "loading": "Loading models…",
+      "loadingTitle": "Fetching the model list from the server"
+    },
+    "voice": {
+      "transcribing": "Transcribing…",
+      "startingMic": "Starting microphone…",
+      "stopAndTranscribe": "Stop recording and transcribe",
+      "start": "Start local voice dictation",
+      "configure": "Configure Voice Input in Settings",
+      "stopAria": "Stop dictation",
+      "startAria": "Start dictation",
+      "listening": "Listening, {{time}}",
+      "transcribeFailed": "Could not transcribe your recording.",
+      "unavailable": "Voice dictation is unavailable.",
+      "micFailed": "Could not start the microphone."
+    },
+    "send": "Send",
+    "stop": "⏹ Stop",
+    "usage": {
+      "aria": "Token usage",
+      "titleWithBar": "Context window {{pct}}% full · {{total}} tokens this session",
+      "title": "Token usage this session: {{total}}",
+      "contextWindow": "Context window",
+      "contextOf": "{{used}} of {{total}} · {{pct}}%",
+      "inContext": "In context now: {{used}} tokens",
+      "sessionTotals": "Session totals",
+      "unknownModel": "Unknown model",
+      "uncachedInput": "Uncached input",
+      "cacheReads": "Cache reads",
+      "cacheWrites": "Cache writes",
+      "totalInput": "Total input",
+      "input": "Input",
+      "output": "Output",
+      "total": "Total",
+      "totalTokens": "{{total}} tokens",
+      "customModelNote": "Context meter unavailable for custom models."
+    }
+  },
+
+  "settings": {
+    "tabs": {
+      "appearance": "General",
+      "models": "Models",
+      "skills": "Skills",
+      "voice": "Voice input",
+      "memory": "Memory",
+      "personas": "Personas"
+    },
+    "general": {
+      "title": "General",
+      "sub": "How OpenWorker looks and behaves on this machine.",
+      "theme": "Theme",
+      "themeAria": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "auto": "Auto",
+      "themeHelp": "Auto follows your Mac’s appearance.",
+      "language": "Language",
+      "languageAria": "Language",
+      "languageAuto": "Auto",
+      "languageHelp": "Auto follows your system language; English is used for anything else.",
+      "alwaysOn": "Always-on",
+      "openAtLogin": "Open at login",
+      "openAtLoginHelp": "Launch OpenWorker automatically when you sign in.",
+      "keepAwake": "Keep this system awake",
+      "keepAwakeHelp": "Prevent idle sleep so scheduled tasks fire on time.",
+      "setupUpdates": "Setup & updates",
+      "runSetupAgain": "Run setup again",
+      "runSetupAgainHelp": "Replays the first-run setup: model, first automation, tips."
+    },
+    "sidebar": {
+      "title": "Sidebar",
+      "perCoworker": "Conversations shown per coworker",
+      "help": "Longer lists collapse behind “Show more”. Applies per coworker and per project."
+    },
+    "composer": {
+      "title": "Composer",
+      "contextBar": "Show the context window bar",
+      "contextBarHelp": "A small meter showing how full the model’s context window is. Turn it off to show this session’s token total instead; either way the full breakdown is one click away."
+    },
+    "files": {
+      "title": "Files",
+      "placeholder": "~/OpenWorker",
+      "pickFolder": "Pick a folder",
+      "help": "Each conversation gets its own folder under this location. Existing conversations keep their current folder; you can grant access to more folders inside any conversation.",
+      "saved": "Saved. New conversations will use this location.",
+      "saveFailed": "Could not use that location."
+    },
+    "trusted": {
+      "title": "Trusted workspaces",
+      "help": "Trusted projects may manage their command allowances in .coworker/config.toml.",
+      "none": "No workspaces are trusted.",
+      "allowancesOne": "{{n}} project command allowance",
+      "allowancesOther": "{{n}} project command allowances",
+      "noAllowances": "No project command allowances currently declared",
+      "folderMissing": " · Folder unavailable",
+      "confirmRevoke": "Revoke command trust for {{path}}?"
+    },
+    "update": {
+      "install": "Update to v{{version}} and restart",
+      "check": "Check for updates",
+      "latest": "You're on the latest version.",
+      "error": "Couldn't check right now — try again later.",
+      "installing": "Downloading — OpenWorker restarts by itself when it's ready."
+    },
+    "models": {
+      "title": "Models",
+      "sub": "Providers and the models offered in the composer's picker. Keys are stored only on this computer."
+    },
+    "tokenSavings": {
+      "title": "Token savings",
+      "help": "PDF attachments travel with every turn of a conversation, so large documents multiply what you spend on tokens.",
+      "pdfFallback": "PDFs on models without native PDF support",
+      "pdfFallbackAria": "PDF fallback",
+      "extractText": "Extract text",
+      "sendImages": "Send page images",
+      "pdfFallbackHelp": "Claude, GPT and Gemini read PDFs natively — this only applies to models that don’t (GLM, Kimi, DeepSeek, local models…). Text extraction is cheapest; page images cost more tokens and need a vision-capable model.",
+      "maxPages": "Max pages",
+      "maxSize": "Max size",
+      "mb": "MB",
+      "limitsHelp": "PDFs over these limits are not attached — you’ll see a notice in the composer instead."
+    },
+    "compaction": {
+      "title": "Context compaction",
+      "help": "Long sessions are compacted automatically: older turns are summarized so the coworker keeps working instead of running out of context. Your visible transcript is never changed — a small marker shows where compaction happened.",
+      "compactAt": "Compact at",
+      "pctOfWindow": "% of the context window",
+      "orAt": "or at",
+      "tokensWhichever": "tokens, whichever is smaller",
+      "capHelp": "The cap makes very-large-context models compact early — quality and speed degrade well before their nominal limit.",
+      "summarizer": "Summarizer model",
+      "sessionModel": "Session’s own model (default)",
+      "summarizerHelp": "The summary is written by this model. The default follows whatever model the session is using."
+    },
+    "personas": {
+      "title": "Personas",
+      "sub": "Which coworkers are enabled and shown in the picker, plus installing new persona bundles.",
+      "galleryTitle": "Browse the Persona Gallery",
+      "gallerySub": "Curated coworkers from the OpenWorker team — see what each can do before installing.",
+      "galleryOpen": "Open →"
+    },
+    "voice": {
+      "title": "Voice input",
+      "sub": "Speak naturally in the composer. Recordings and transcripts stay on this device.",
+      "desktopOnly": "Voice Input setup is available in the OpenWorker desktop app.",
+      "privateTitle": "Private by design.",
+      "privateBody": "Audio is held in memory only while you record and is transcribed locally.",
+      "thisDevice": "This device",
+      "checking": "Checking compatibility…",
+      "compatible": "● Compatible",
+      "unsupported": "Unsupported",
+      "reqMac": "Mac",
+      "reqMacBody": "macOS 12+ · Apple Silicon M1+",
+      "reqWindows": "Windows",
+      "reqWindowsBody": "Windows 10 22H2/11 · x64",
+      "reqMemory": "Memory",
+      "reqMemoryBody": "8 GB recommended",
+      "reqCpu": "Processor",
+      "reqCpuBody": "4 CPU cores recommended",
+      "modelTitle": "Whisper Base · English",
+      "modelInstalled": "Installed and verified · {{size}}",
+      "modelAvailable": "Local voice model · {{size}}",
+      "verified": "Verified",
+      "repair": "Repair",
+      "verifying": "Verifying…",
+      "download": "Download model",
+      "downloadProgress": "{{done}} of {{total}}",
+      "micTest": "Microphone test",
+      "micReady": "Your microphone and local transcription engine are working.",
+      "micNotReady": "Record a short phrase to enable the composer microphone.",
+      "ready": "● Ready",
+      "stopAndCheck": "Stop and check",
+      "transcribing": "Transcribing…",
+      "testAgain": "Test again",
+      "testMic": "Test microphone",
+      "listening": "● Listening… speak a short phrase, then stop.",
+      "confirmDelete": "Delete the local Whisper model and disable Voice Input?",
+      "genericError": "Voice Input could not complete that action.",
+      "noSpeech": "No speech was detected. Try again and speak for a little longer."
+    }
+  },
+
+  "connectors": {
+    "slackHowItWorks": {
+      "title": "Getting started with Slack & OpenWorker",
+      "show": "Show how mentions work",
+      "collapseTitle": "Collapse — reopen anytime",
+      "howItWorks": "How it works",
+      "connected": "{{workspace}} connected",
+      "workspaceFallback": "Workspace",
+      "onListSuffix": " — you're on the People list, so your mentions get through.",
+      "howMentionsSuffix": " — here's how mentions reach you.",
+      "tabs": {
+        "0": "Mention → session",
+        "1": "Threads stay connected",
+        "2": "Allow teammates"
+      },
+      "captions": {
+        "0": "Mention @OpenWorker in any channel it's invited to — a session opens here, and the answer lands back in Slack as a thread.",
+        "1": "Mention it again inside the thread — the conversation continues in the same session, context intact. The thread is the session.",
+        "2": "Teammates aren't auto-trusted: their first mention waits for your OK, then they're on the People list."
+      }
+    },
+    "slack": {
+      "relayLive": "Live · managed relay",
+      "relaySignInNeeded": "Sign-in needed — relaying is paused",
+      "relayOffline": "Offline — can't reach the relay",
+      "relayReconnecting": "Reconnecting to the relay…",
+      "connectedManual": "Connected · Socket Mode (manual tokens)",
+      "notConnected": "Not connected",
+      "addWorkspace": "＋ Add workspace",
+      "oneAppPerWorkspace": "One @ocw app, installed per workspace — each keeps its own allow-list.",
+      "oneClickNeedsSignIn": "One-click needs cloud sign-in; Manual works without it.",
+      "workspaceFallback": "workspace",
+      "manualTokensSuffix": "· manual tokens",
+      "namesFromSlack": "Names come from Slack automatically. IDs show on hover.",
+      "addWorkspaceTitle": "Add a workspace",
+      "tokenRevoked": "⚠ Token revoked — reinstall",
+      "noOneAllowed": "No one allowed yet — mentions of the bot show up here for your OK.",
+      "disconnectTitle": "Stops relaying this workspace to this computer. The app stays installed in Slack.",
+      "disconnecting": "Disconnecting…",
+      "disconnectWorkspace": "Disconnect workspace",
+      "you": "You",
+      "people": "People",
+      "nobodyYet": "nobody yet — pick a name, or approve a waiting sender below",
+      "youSuffix": "· you",
+      "removeOwnerFirst": "Remove approval-owner access before removing this person.",
+      "ownerSuffix": "· owner",
+      "couldNotAddPerson": "could not add person",
+      "pickFromDirectory": "Pick from the workspace directory",
+      "typeAName": "Type a name…",
+      "noMatches": "no matches",
+      "directoryUnavailable": "directory unavailable",
+      "guest": "guest",
+      "directoryFooter": "From your workspace directory — stays on this computer.",
+      "couldNotRemoveOwner": "could not remove approval owner",
+      "approvals": "Approvals",
+      "chooseOneOwner": "Choose at least one owner before routing Inbox approvals to Slack.",
+      "installerSuffix": "· installer",
+      "removeApprovalOwner": "remove approval owner",
+      "addOwner": "＋ Add owner",
+      "setByInstaller": "Set by the workspace installer.",
+      "waiting": "Waiting",
+      "inChat": "in {{chat}}",
+      "allowDeliverTitle": "Allow the sender and deliver this message now",
+      "allowDeliver": "Allow & deliver",
+      "allowTitle": "Allow the sender; this message is discarded",
+      "listening": "Listening",
+      "unsubscribe": "Unsubscribe this session",
+      "addPerson": "＋ Add person"
+    },
+    "github": {
+      "connectedPat": "Connected · personal access token",
+      "addInstallation": "＋ Add installation",
+      "oneAppPerInstall": "One @ocw-agent App, installed per account or org — you pick the repos on GitHub; each installation keeps its own allow-list.",
+      "oneClickNeedsSignIn": "One-click needs cloud sign-in; a PAT works without it.",
+      "patOnlyTools": "Personal access token · tools only. Install the GitHub App to let @-mentions and the agent label reach this computer.",
+      "triggersFootnote": "Triggers: @ocw-agent mentions and the “ocw-agent” label. The agent replies as ocw-agent[bot].",
+      "addInstallationTitle": "Add an installation",
+      "allRepos": "all repos",
+      "selectedRepos": "selected repos",
+      "installationRevoked": "⚠ Installation revoked — reinstall",
+      "noOneAllowed": "No one allowed yet — @ocw-agent mentions show up here for your OK.",
+      "disconnectTitle": "Stops relaying this installation to this computer. The App stays installed on GitHub.",
+      "disconnectInstallation": "Disconnect installation",
+      "nobodyYet": "nobody yet — approve a waiting sender below",
+      "allowDeliverMentionTitle": "Allow the sender and deliver this mention now",
+      "allowMentionTitle": "Allow the sender; this mention is discarded"
+    },
+    "hubspot": {
+      "portalCountOne": "{{n}} portal",
+      "portalCountOther": "{{n}} portals",
+      "addPortal": "＋ Add portal",
+      "connectBlurb": "Connect a portal — read-only or read & write is chosen at consent; there are no delete tools either way.",
+      "portals": "Portals",
+      "hiddenFieldsFootnote": "Hidden fields never reach an agent; stripped counts land in Activity. To limit what a HUMAN teammate could ask for, use HubSpot permission sets on the connected user.",
+      "addPortalTitle": "Add a portal",
+      "default": "Default",
+      "sandbox": "Sandbox",
+      "privateApp": "private app",
+      "makeDefault": "Make default",
+      "disconnectPortal": "Disconnect this portal",
+      "accessPrivacy": "Access & privacy",
+      "hiddenFields": "Hidden fields",
+      "propertyNamePlaceholder": "Property name, e.g. salary",
+      "strippedFootnote": "Stripped from every record agents read, across all portals."
+    },
+    "gmail": {
+      "accountCountOne": "{{n}} account",
+      "accountCountOther": "{{n}} accounts",
+      "oneClickComingSoon": "One-click Google sign-in is coming soon",
+      "signInCloudFirst": "Sign in to OpenWorker Cloud first",
+      "addAccountComingSoon": "＋ Add account · Coming soon",
+      "addAccount": "＋ Add account",
+      "signInBlurb": "Sign in with Google — each mailbox stays separate, agents say which one they use.",
+      "requiresCloudSignIn": "Requires cloud sign-in.",
+      "accounts": "Accounts",
+      "filtersFootnote": "Filters are enforced on this computer, before an agent sees results. Hidden counts show on the tool card and in Activity — never the content.",
+      "needsReauth": "⚠ Sign in again",
+      "disconnectMailbox": "Disconnect this mailbox",
+      "neverShowAgents": "Never show agents",
+      "senders": "Senders",
+      "sendersPlaceholder": "name@example.com or @domain.com",
+      "labels": "Labels",
+      "labelsPlaceholder": "Label name, e.g. Personal",
+      "filtersMatchFootnote": "Matching email is silently left out of what agents read — no trace they could probe."
+    },
+    "calendar": {
+      "signInBlurb": "Sign in with Google — each account stays separate, agents say which one they use.",
+      "approvalFootnote": "Creating, changing, or deleting events always asks for your approval first, and the approval names the account."
+    },
+    "accounts": {
+      "countOne": "{{n}} account",
+      "countOther": "{{n}} accounts",
+      "signInForOneClick": "Sign in to OpenWorker Cloud for one-click — or add a token below",
+      "addManually": "Add manually",
+      "addAnAccount": "Add an account",
+      "eachAccountFootnote": "Each account stays separate — tool results and approvals name the account they used.",
+      "disconnectAccount": "Disconnect this account"
+    },
+    "list": {
+      "connectedCount": "Connected · {{n}}",
+      "available": "Available",
+      "nothingMatches": "Nothing matches.",
+      "moreCount": "{{n}} more ·",
+      "showAll": "show all",
+      "workspaceCountOneRelay": "{{n}} workspace · relay",
+      "workspaceCountOtherRelay": "{{n}} workspaces · relay",
+      "accountsCount": "{{n}} accounts",
+      "portalsCount": "{{n}} portals",
+      "builtIn": "Built in",
+      "connected": "Connected",
+      "signInNeeded": "● Sign-in needed",
+      "offline": "● Offline",
+      "reconnecting": "● Reconnecting",
+      "token": "⚠ Token",
+      "live": "● Live",
+      "ready": "● Ready"
+    },
+    "available": {
+      "access": "Access",
+      "keysLocalFootnote": "Keys and tokens are stored only on this computer. Disconnect anytime.",
+      "tools": "Tools",
+      "toolsCountOne": "{{n}} tool this connector adds",
+      "toolsCountOther": "{{n}} tools this connector adds",
+      "view": "View",
+      "asksFirst": "asks first"
+    },
+    "cloud": {
+      "signInButton": "Sign in to OpenWorker Cloud",
+      "signInBlurb": "Sign-in unlocks one-click connects — or switch to Manual, which works without it.",
+      "checkingSignIn": "Checking OpenWorker Cloud sign-in…"
+    },
+    "section": {
+      "breadcrumb": "‹ Connectors",
+      "disconnect": "Disconnect"
+    },
+    "tools": {
+      "label": "› Tools",
+      "enabledOf": "{{n}} of {{total}} enabled",
+      "read": "read"
+    },
+    "modal": {
+      "connectTitle": "Connect {{title}}",
+      "close": "Close",
+      "oneClick": "One click",
+      "manual": "Manual",
+      "couldNotStartConnect": "could not start the connect",
+      "mcpOneClickBody": "Opens {{title}} in your browser — sign in and approve access there. No tokens typed, and no OpenWorker account needed: the sign-in runs entirely on this computer.",
+      "checkBrowser": "Check your browser…",
+      "connectButton": "Connect {{title}}",
+      "recommended": "Recommended",
+      "mcpFootnote": "agents get a curated set of {{title}} tools · tokens stay on this computer",
+      "genericOneClickBody": "Opens {{title}} in your browser — approve access there. No tokens typed; connect again with another account to add it alongside.",
+      "tokensLocal": "tokens stay on this computer",
+      "couldNotStartInstall": "could not start the install",
+      "slackOneClickBody": "Opens Slack in your browser — approve @ocw for the workspace. No tokens; works for any number of workspaces.",
+      "addToSlack": "Add to Slack",
+      "relayTokensLocal": "relay · tokens stay on this computer",
+      "githubOneClickBody": "Opens GitHub in your browser — approve OpenWorker there. An existing @ocw-agent App installation links right up; otherwise you'll pick an account and repos. No tokens typed; the agent acts as ocw-agent[bot].",
+      "connectGithub": "Connect GitHub",
+      "relayShortLived": "relay · short-lived tokens, never stored",
+      "hubspotBody": "Opens HubSpot in your browser — pick the portal there. What agents may do is chosen NOW, at consent:",
+      "hubspotReadOnly": "Read-only",
+      "hubspotReadOnlyBlurb": "search and read contacts, companies, deals, tickets",
+      "hubspotReadWrite": "Read & write",
+      "hubspotReadWriteBlurb": "adds: log notes and tasks, update records, create contacts — never delete",
+      "connectHubspot": "Connect HubSpot",
+      "anyPortalsTokensLocal": "Works for any number of portals · tokens stay on this computer",
+      "couldNotConnect": "could not connect",
+      "slackManualStep1": "Create an app at api.slack.com/apps",
+      "slackManualStep2": "Enable Socket Mode, add bot scopes, install it to your workspace",
+      "slackManualStep3": "Paste both tokens",
+      "botTokenPlaceholder": "Bot token · xoxb-…",
+      "appTokenPlaceholder": "App token · xapp-…",
+      "validating": "Validating…",
+      "oneModeAtATime": "One mode at a time — this pauses any relay workspaces."
+    }
+  },
+
+  "automations": {
+    "startFromTemplate": "Start from a template",
+    "connected": "connected",
+    "notConnectedYet": "not connected yet",
+    "noConnectionsNeeded": "No connections needed · {{cadence}}",
+    "setUp": "Set up",
+    "connectionsDeliverySchedule": "Connections, delivery & schedule",
+    "deliverySchedule": "Delivery & schedule",
+    "connectedCheck": "✓ Connected",
+    "openingBrowser": "Opening browser…",
+    "waitingFor": "Waiting for {{name}}…",
+    "finishConnecting": "Finish connecting {{name}} in your browser.",
+    "approveThenComeBack": "Approve it there, then come back — this page updates by itself.",
+    "oneSignInUnlocks": "One sign-in unlocks every one-click connection",
+    "brokeredByCloud": "Connections are brokered by OpenWorker Cloud — your tokens stay on this computer.",
+    "waitingForSignIn": "Waiting for sign-in…",
+    "finishSignInBrowser": "Finish signing in in your browser — this page updates by itself.",
+    "repository": "Repository",
+    "repoPlaceholder": "owner/repo",
+    "postToChannel": "Post to channel",
+    "botMustBeMember": "The bot must be a member of the channel — invite @OpenWorker in Slack if it isn't.",
+    "when": "When",
+    "day": "Day",
+    "time": "Time",
+    "deliverTo": "Deliver to",
+    "inTheApp": "In the app",
+    "slackDm": "Slack DM (connect Slack later)",
+    "allowPostPrefix": "Allow this automation to post its digest to",
+    "allowPostSuffix": "without asking each time. Anything else still asks first.",
+    "theChannel": "the channel",
+    "readOnlyNote": "This automation only reads on schedule — reading never needs approval.",
+    "creating": "Creating…",
+    "createAutomation": "Create automation",
+    "days": {
+      "mon": "Mondays",
+      "tue": "Tuesdays",
+      "wed": "Wednesdays",
+      "thu": "Thursdays",
+      "fri": "Fridays",
+      "sat": "Saturdays",
+      "sun": "Sundays",
+      "weekdays": "Weekdays",
+      "daily": "Every day"
+    },
+    "gate": {
+      "connectToContinue": "Connect {{names}} to continue",
+      "and": " and ",
+      "pickChannelFirst": "Pick a channel to post to first"
+    },
+    "templates": {
+      "github": {
+        "title": "GitHub digest",
+        "blurb": "Merged PRs and commits, posted to your team's Slack.",
+        "cadence": "Weekly",
+        "why": {
+          "slack": "Where the digest posts",
+          "github": "What the digest summarizes"
+        }
+      },
+      "pipeline": {
+        "title": "Pipeline digest",
+        "blurb": "Deals that moved — and deals going quiet — posted to Slack.",
+        "cadence": "Weekly",
+        "why": {
+          "slack": "Where the digest posts",
+          "hubspot": "Pipeline and deal activity"
+        }
+      },
+      "brief": {
+        "title": "Morning brief",
+        "blurb": "Calendar and unread email, summarized before your day starts.",
+        "cadence": "Daily",
+        "why": {
+          "google_calendar": "Today's meetings and gaps",
+          "gmail": "What arrived overnight"
+        }
+      },
+      "news": {
+        "title": "Morning news briefing",
+        "blurb": "A 5-bullet tech & world news digest, saved as markdown.",
+        "cadence": "Daily",
+        "why": {}
+      },
+      "inboxdigest": {
+        "title": "Inbox digest",
+        "blurb": "One short digest of your unread email.",
+        "cadence": "Weekdays",
+        "why": {
+          "gmail": "Your unread email"
+        }
+      },
+      "cleanup": {
+        "title": "Folder cleanup",
+        "blurb": "Sort recent Downloads into tidy folders by type.",
+        "cadence": "Weekly",
+        "why": {}
+      }
+    }
+  },
+
+  "scheduled": {
+    "title": "Automations",
+    "sub": "Recurring tasks OpenWorker runs on a schedule.",
+    "newAutomation": "+ New automation",
+    "runsWhileUp": "Runs only while openworker-server is up — a missed schedule catches up once when it next starts.",
+    "emptyPrefix": "No scheduled tasks yet — use a template above, click",
+    "emptySuffix": ", or just ask OpenWorker in a session.",
+    "deleteAutomation": "Delete automation",
+    "deleteNamed": "Delete {{title}}",
+    "paused": "Paused",
+    "next": "next {{time}}",
+    "runCountOne": "{{n}} run",
+    "runCountOther": "{{n}} runs",
+    "lastStatus": "last {{status}}",
+    "titlePlaceholder": "Title (e.g. Daily standup notes)",
+    "instructionsPlaceholder": "What should it do each run? (e.g. Summarize today's calendar and open tasks.)",
+    "at": "At",
+    "repeat": "Repeat",
+    "everyDay": "Every day",
+    "weekends": "Weekends",
+    "cancelLower": "cancel",
+    "backToAutomations": "← Automations",
+    "title2": "Title",
+    "savingEllipsis": "Saving…",
+    "runNow": "▶ Run now",
+    "edit": "Edit",
+    "activeNext": "Active · next {{time}}",
+    "instructions": "Instructions",
+    "allowedWithoutAsking": "Allowed without asking",
+    "standingApprovalsNote": "Standing approvals this automation may use — everything else still asks first.",
+    "revokeTitle": "This automation will ask for approval again",
+    "runs": "Runs",
+    "eachRunNote": "Each run is a live conversation — open one to see what the agent did and ask a follow-up.",
+    "noRunsYet": "No runs yet.",
+    "openRunTitle": "Open this run's conversation",
+    "newPill": "new",
+    "fileCountOne": "{{n}} file",
+    "fileCountOther": "{{n}} files",
+    "openArrow": "Open ›"
+  },
+
+  "manage": {
+    "time": {
+      "justNow": "just now",
+      "minsAgo": "{{n}}m ago",
+      "hoursAgo": "{{n}}h ago",
+      "daysAgo": "{{n}}d ago"
+    },
+    "models": {
+      "confirmRemove": "Remove the {{title}} connection from this computer?",
+      "removeConnection": "Remove connection…",
+      "envKeyPrefix": "A key is set via",
+      "envKeySuffix": "in this server's environment. You can override it above; the stored key is used only when the environment variable is absent.",
+      "title": "Models",
+      "tickedHelp": "Ticked models show in the composer's picker; the black badge marks the default for new sessions.",
+      "includedModels": "Included models",
+      "includedModelsHelp": "Curated, agent-capable models this provider serves — add your key above to enable them.",
+      "composerPicker": "In the composer's picker",
+      "composerPickerHelp": "The models offered when starting a session; the black badge marks the default. Add more from a provider's card above.",
+      "defaultAlwaysShown": "The default model is always shown — make another model default first",
+      "removeFromPicker": "Remove from the picker",
+      "defaultBadge": "default"
+    },
+    "mcp": {
+      "description": "External tool servers (stdio or HTTP), shared across all agents. Enabled servers' tools are permission-gated. Changes apply to new sessions —",
+      "reloadNow": "reload now",
+      "noServers": "No MCP servers configured.",
+      "addAServer": "Add a server",
+      "addServer": "+ Add server",
+      "addButton": "Add",
+      "pasteJson": "Paste server JSON (name → config):",
+      "invalidJson": "Invalid JSON: {{message}}",
+      "pasteObjectHint": "Paste a `{ \"<name>\": { … } }` object (or a full mcpServers block).",
+      "failedToConnect": "failed to connect",
+      "enableServer": "Enable this server",
+      "signingIn": "signing in…",
+      "toolCount": "{{n}} tools",
+      "asks": "asks",
+      "oauth": "oauth",
+      "waitingForBrowser": "waiting for browser…",
+      "signOut": "sign out",
+      "hideTools": "hide tools",
+      "tools": "tools",
+      "remove": "remove",
+      "noTools": "No tools.",
+      "presets": {
+        "granola": "Meeting notes & transcripts — sign in with your Granola account."
+      }
+    },
+    "unauthorized": {
+      "title": "Messages from senders you haven't allowed · {{n}}",
+      "allowDeliverTitle": "Add the sender to the allow-list and deliver this message now",
+      "allowOnly": "Allow only",
+      "allowOnlyTitle": "Add the sender to the allow-list; this message is discarded",
+      "dismissTitle": "Throw this message away"
+    },
+    "listening": {
+      "title": "Sessions listening to {{title}} channels · {{n}}",
+      "none": "None yet — open a session's Sources ▸ Channels to subscribe it to a channel."
+    },
+    "allowlist": {
+      "allowedToMessage": "Allowed to message",
+      "nobodyYet": "nobody yet — Allow a recent sender →",
+      "recentSenders": "Recent senders",
+      "noneYet": "None yet. Message the bot once and it'll show here.",
+      "unknown": "unknown"
+    },
+    "tools": {
+      "noneYet": "No tools for this connector yet.",
+      "exposedToOpenWorker": "Tools exposed to OpenWorker",
+      "asksApproval": "asks approval"
+    },
+    "connect": {
+      "connectWithOneClick": "Connect {{title}} with one click",
+      "orConnectManually": "or connect manually:",
+      "oneClickComingSoonManual": "One-click sign-in is coming soon — connect manually below for now:",
+      "signInUnlocksOneClick": "Sign-in unlocks the one-click {{title}} connect — or connect manually below.",
+      "couldNotStartManaged": "could not start managed connect",
+      "optional": "(optional)"
+    }
+  },
+
+  "rail": {
+    "progress": "Progress",
+    "artifacts": "Artifacts",
+    "artifactsCount": "Artifacts ({{n}})",
+    "showFolderTitle": "Show the folder where these files are saved",
+    "refreshArtifacts": "Refresh artifacts",
+    "noPreviewableFiles": "No previewable files yet.",
+    "open": "Open",
+    "toolCallsSoFarOne": "{{n}} tool call so far.",
+    "toolCallsSoFarOther": "{{n}} tool calls so far.",
+    "workingEllipsis": "Working...",
+    "workingOnTask": "Working on this task",
+    "withToolCallsOne": "with {{n}} tool call so far.",
+    "withToolCallsOther": "with {{n}} tool calls so far.",
+    "emptyProgressNote": "For longer multi-step tasks, progress will appear here while OpenWorker plans, uses tools, waits for approval, and produces artifacts.",
+    "backToArtifacts": "Back to artifacts",
+    "back": "Back",
+    "reloadPreview": "Reload preview",
+    "reload": "Reload",
+    "openInDefaultApp": "Open in default app",
+    "copyPath": "Copy path",
+    "copyFullPath": "Copy full path",
+    "showInFolder": "Show in folder",
+    "loadingEllipsis": "Loading...",
+    "folderEmpty": "This folder is empty.",
+    "cannotPreviewPowerpoint": "This PowerPoint file can’t be previewed here.",
+    "cannotPreviewWord": "This Word file can’t be previewed here.",
+    "showingFirstRows": "Showing first {{shown}} of {{total}} rows.",
+    "emptyFile": "Empty file.",
+    "couldNotRenderPdf": "Could not render PDF: {{error}}",
+    "renderingPdf": "Rendering PDF…",
+    "couldNotParseSheet": "Could not parse spreadsheet: {{error}}",
+    "parsingSpreadsheet": "Parsing spreadsheet…",
+    "emptySheet": "Empty sheet."
+  },
+
+  "access": {
+    "title": "Access",
+    "regionLabel": "Session access",
+    "noSources": "no sources",
+    "folderCountOne": "{{n}} folder",
+    "folderCountOther": "{{n}} folders",
+    "sources": "Sources",
+    "noConnectorsEnabled": "No connectors enabled for this session.",
+    "channelsCount": "Channels · {{n}}",
+    "enabledForSession": "Enabled for this session — tap to mute here",
+    "offMutesPrefix": "Off mutes it for",
+    "thisSessionOnly": "this session only",
+    "offMutesSuffix": "— the connector stays connected.",
+    "searchConnectors": "Search connectors…",
+    "noMatchSeeAll": "No match — see all on the Connectors page below.",
+    "addASource": "+ Add a source…",
+    "manageAllConnectors": "Manage all connectors (global) →",
+    "recommended": "Recommended",
+    "core": "core",
+    "folders": "Folders",
+    "giveAccessToFolder": "+ Give access to a folder…",
+    "backToSources": "Back to sources",
+    "connectTitle": "Connect {{title}}",
+    "connectingMakesAvailable": "Connecting makes {{title}} available to all your coworkers — the toggle in this list controls just this session.",
+    "labelChannels": "{{label}} channels",
+    "subscribedChannels": "Subscribed channels · {{n}}",
+    "notListeningYet": "Not listening to any {{label}} channel yet.",
+    "collisionTitle": "This channel is also this session's Inbox-routing target — inbound and outbound collide.",
+    "stopListening": "Stop listening",
+    "addAChannel": "Add a channel",
+    "agentReceivesNote": "The agent receives messages posted to these channels. Removing one stops this session from listening — the connector stays connected.",
+    "couldNotAddChannel": "Couldn't add that channel."
+  },
+
+  "providers": {
+    "unreachable": "unreachable",
+    "couldNotVerify": "couldn't verify",
+    "connected": "✓ Connected",
+    "usedTime": "used {{time}}",
+    "running": "✓ Running",
+    "noKeyNeeded": "No key needed",
+    "notSetUp": "Not set up",
+    "saved": "✓ Saved",
+    "testedAndSaved": "✓ Tested & saved",
+    "detected": "✓ Detected",
+    "test": "Test",
+    "detect": "Detect",
+    "allProviders": "‹ All providers",
+    "copyCommand": "Copy command",
+    "runsReadOnlyCheck": "Runs one read-only check, then saves.",
+    "testAndSave": "Test & save",
+    "noKeyYet": "No key yet?",
+    "createOneAt": "Create one at {{label}} ↗",
+    "takesAMinute": "— takes about a minute.",
+    "ollamaNoKey": "No API key needed — Ollama runs models on this computer.",
+    "installOllama": "Install Ollama ↗",
+    "noKeyUnlessBearer": "No API key needed unless this server is configured to require bearer authentication.",
+    "customEndpoint": "Custom endpoint ⌄"
+  },
+
+  "inboxConfigure": {
+    "unrouted": "Unrouted",
+    "unroutedBlurb": "Inbound messages and background-turn failures nothing claimed — nothing vanishes silently.",
+    "couldNotUpdateRouting": "Could not update Inbox routing.",
+    "couldNotClearRouting": "Could not clear Inbox routing.",
+    "unattendedApprovals": "Unattended approvals",
+    "mirrorPrefix": "Channel where an Unattended session posts Approve/Deny buttons. Currently mirroring to",
+    "inAppOnly": "in-app Inbox only",
+    "set": "Set",
+    "clear": "clear",
+    "missingSlackOwner": "Choose an approval owner under Integrations → Slack before routing approvals here.",
+    "directMessages": "Direct messages",
+    "dmSessionBlurb": "Session that handles DMs to the bot. With none, DMs park under Unrouted below.",
+    "noSessionParkDms": "No session — park DMs",
+    "channelSubscriptions": "Channel subscriptions",
+    "channelSubscriptionsSuffix": "— sessions that listen to a channel (inbound)",
+    "session": "Session",
+    "listensTo": "Listens to",
+    "inboxRoutesTo": "Inbox routes to",
+    "collisionTitle": "This channel is also your Inbox-routing target — inbound and outbound on one channel conflate broadcast with request/reply.",
+    "collides": "⚠ collides",
+    "noSubscriptionsYet": "No channel subscriptions yet — add one below or ask a coworker to watch a channel.",
+    "chooseASession": "Choose a session…",
+    "subscribe": "+ Subscribe",
+    "nothingHere": "Nothing here — no dropped messages or failed turns.",
+    "when": "When",
+    "source": "Source",
+    "reason": "Reason",
+    "message": "Message"
+  },
+
+  "inboxItem": {
+    "send": "Send",
+    "sendCount": "Send ({{n}})",
+    "orTypeOwnAnswer": "Or type your own answer…",
+    "yourAnswer": "Your answer…",
+    "previousQuestion": "Previous question",
+    "questionN": "Question {{n}}",
+    "question": "question",
+    "stepOf": "{{step}} of {{total}}",
+    "approve": "Approve",
+    "deny": "Deny",
+    "reject": "Reject",
+    "allowEveryTime": "Allow every time",
+    "alwaysAllowTitle": "Always allow against {{target}} for “{{task}}” — revoke any time on its Automations page",
+    "thisAutomation": "this automation",
+    "noFolderSuggested": "No folder was suggested",
+    "grant": "Grant",
+    "grantNoFolder": "Grant (no folder)"
+  },
+
+  "inbox": {
+    "pageSub": "Approvals, questions, and notifications from your coworkers — including sessions running unattended.",
+    "pending": "Pending",
+    "configure": "Configure",
+    "configureArrow": "Configure ›",
+    "alsoDeliveredTo": "Also delivered to",
+    "repliesResolve": "— replies there resolve items here.",
+    "deliveredHereOnly": "Delivered here only.",
+    "deliveredHereOnlyConnectSlack": "Delivered here only. Connect Slack (Connectors page) to also get these in a channel — more platforms later.",
+    "allCoworkers": "All coworkers",
+    "nothingPending": "Nothing pending.",
+    "nothingPendingFilter": "Nothing pending for this filter.",
+    "openLabel": "Open “{{label}}”",
+    "sessionUnavailable": "Session unavailable",
+    "kind": {
+      "all": "All",
+      "approval": "Approvals",
+      "question": "Questions"
+    }
+  },
+
+  "dirreq": {
+    "requesting": "The agent is requesting access to a folder",
+    "placeholder": "Choose or paste a folder path…",
+    "chooseLocation": "Choose location",
+    "allowWriting": "Allow writing (read-write)",
+    "decline": "Decline",
+    "grantAccess": "Grant access"
+  },
+
+  "persona": {
+    "couldNotLoad": "Could not load this persona.",
+    "back": "Back",
+    "persona": "Persona",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "enableThisPersona": "Enable this persona",
+    "about": "About",
+    "builtInCapabilities": "Built-in capabilities",
+    "connectionsForFullBenefit": "Connections for full benefit",
+    "declaredByPersona": "Declared by the persona — wire {{name}} into these to unlock its full workflow.",
+    "connected": "connected",
+    "add": "Add",
+    "newSessionsGetByDefault": "New sessions get by default",
+    "enabledAutomaticallyNote": "When you start a {{name}} session these are enabled automatically. You can still mute any of them per session.",
+    "connectToEnable": "connect to enable",
+    "onByDefault": "On by default for new sessions",
+    "connectThisFirst": "Connect this first",
+    "models": "Models",
+    "defaultMode": "Default mode",
+    "workspace": "Workspace",
+    "artworkLabel": "{{slug}} artwork"
+  },
+
+  "personasTab": {
+    "deleteFailed": "delete failed",
+    "installFailed": "install failed",
+    "installedCount": "Installed {{n}} persona(s) — review and enable below.",
+    "intro": "Enable a coworker, then choose whether it appears in the new-session picker. The starred persona is the default for new sessions.",
+    "defaultForNewSessions": "Default for new sessions",
+    "builtIn": "built-in",
+    "enabled": "Enabled",
+    "inPicker": "In picker",
+    "setDefault": "Set default",
+    "configureName": "Configure {{name}}",
+    "keep": "Keep",
+    "deleteThisPersona": "Delete this persona",
+    "deleteName": "Delete {{name}}",
+    "disableArchivesOne": "Disabling archives its {{n}} conversation — they stay available under “Show archived”.",
+    "disableArchivesOther": "Disabling archives its {{n}} conversations — they stay available under “Show archived”.",
+    "disable": "Disable",
+    "keepEnabled": "Keep enabled",
+    "addPersonas": "Add personas",
+    "addPersonasBlurb": "Load from a local directory or a public GitHub repo. Files are copied into a managed area (a snapshot), so the persona stays stable even if the source changes. No code runs — a persona only composes vetted tools.",
+    "githubUrl": "GitHub URL",
+    "localDirectory": "Local directory",
+    "installingEllipsis": "Installing…",
+    "install": "Install",
+    "toolsLabel": "Tools:",
+    "tools": "Tools: {{tools}}",
+    "risk": "Risk: {{risk}}",
+    "connectorsLower": "connectors",
+    "messaging": "messaging",
+    "recommendedMode": "Recommended mode: {{mode}}. Enable it above to use it."
+  },
+
+  "gallery": {
+    "couldNotLoadDetails": "could not load details",
+    "all": "All",
+    "fromOpenWorker": "From OpenWorker",
+    "fromYourTeam": "From your team",
+    "unreachable": "The gallery is unreachable right now — try again in a moment.",
+    "featured": "Featured",
+    "allPersonas": "All personas",
+    "installed": "Installed",
+    "viewAndInstall": "View & install →",
+    "nothingSharedWithTeam": "Nothing shared with your team yet.",
+    "noMatchSearch": "No personas match your search.",
+    "noPersonasPublished": "No personas published yet.",
+    "teamTeaser": "From your team — nothing shared yet. Publishing a persona to your teammates is coming soon.",
+    "backToGallery": "← Gallery",
+    "installedWaiting": "Installed — it’s waiting in Personas, disabled until you approve and enable it.",
+    "done": "Done",
+    "whatItCanDo": "What it can do — verified from its manifest",
+    "readByParser": "Read by this app’s own parser, so it matches exactly what the install consent will ask you to approve. No executable code is installed.",
+    "none": "none",
+    "riskLabel": "risk:",
+    "permissionsLabel": "Permissions:",
+    "modeSuffix": "{{mode}} mode",
+    "canUseMessaging": "can use messaging",
+    "worksWithConnections": "Works with these connections:",
+    "connectYourselfNote": "You connect these yourself (one click when signed in) — installing the coworker grants it nothing until you do.",
+    "title": "Persona Gallery",
+    "subtitle": "Curated coworkers · installs stay disabled until you approve them",
+    "searchPersonas": "Search personas",
+    "closeGallery": "Close gallery",
+    "loadingGallery": "Loading the gallery…",
+    "signInToBrowse": "Sign in to browse the Gallery",
+    "signInBody": "The Gallery is a curated set of coworkers from OpenWorker Cloud and needs a (free) cloud sign-in. Installing personas from a folder or Git URL — on the Personas page — always works without an account."
+  },
+
+  "approval": {
+    "verbs": {
+      "write_file": "Write a file",
+      "replace_in_file": "Edit a file",
+      "apply_patch": "Apply a patch",
+      "apply_unified_diff": "Apply a patch",
+      "run_shell": "Run a command",
+      "send_message": "Send a message",
+      "send_file": "Send a file"
+    },
+    "addToMySkills": "Add to my skills",
+    "notNow": "Not now",
+    "allowOnce": "Allow once",
+    "deny": "Deny",
+    "addsToSkillsNote": "Approving adds it to your skills on this computer — usable in every conversation from then on.",
+    "savesToSkills": "saves to Settings ▸ Skills",
+    "actsOnConnectedService": "acts on a connected service",
+    "leavesComputer": "leaves this computer → {{destination}}",
+    "aConnectedChat": "a connected chat",
+    "staysOnThisComputer": "stays on this computer",
+    "overwritesExisting": "· overwrites the existing file",
+    "showLess": "show less",
+    "showAllLines": "show all {{n}} lines",
+    "showFullMessage": "show the full message",
+    "alwaysAllowTaskTitle": "Always allow {{name}} → {{target}} for “{{task}}” — revoke any time on its Automations page",
+    "alwaysAllowToolTitle": "Always allow {{verb}} for this session",
+    "alwaysAllow": "Always allow",
+    "alwaysAllowThisCommand": "Always allow this command",
+    "preview": "preview",
+    "allow": "Allow",
+    "toolLabel": "Tool: {{name}}",
+    "file": "file",
+    "asPngScreenshot": "· as a PNG screenshot",
+    "withTheMessage": "With the message",
+    "alwaysAllowedOnceApproved": "— always allowed once you approve",
+    "readOnly": "— read-only",
+    "approvedLabel": "Approved: {{resolution}}"
+  },
+
+  "transcript": {
+    "lessEllipsis": "less…",
+    "moreEllipsis": "more…",
+    "copyMessage": "Copy message",
+    "copied": "Copied",
+    "thinkingEllipsis": "Thinking…",
+    "thoughtProcess": "Thought process",
+    "declined": "✕ declined",
+    "approvedDetail": "approved · {{detail}}",
+    "approvedPlain": "approved",
+    "approvedChip": "✓ approved",
+    "triedSkillPre": "Tried skill: ",
+    "notAvailablePost": " — not available",
+    "autoAllowedTitle": "Auto-allowed by this automation's standing approval: {{rule}}. Revoke on its Automations page.",
+    "autoAllowed": "auto-allowed",
+    "hiddenByFiltersTitle": "Removed by your privacy filters before the agent saw the results — agents get no trace of these.",
+    "hiddenCount": "{{n}} hidden",
+    "raw": "raw",
+    "stepsCountOne": "{{n}} step",
+    "stepsCountOther": "{{n}} steps",
+    "runningSteps": "Running {{steps}}…",
+    "declinedCount": "{{n}} declined",
+    "hiddenByFiltersCount": "{{n}} hidden by your filters",
+    "grantedFolderAccess": "Granted folder access",
+    "declinedFolderAccess": "Declined folder access",
+    "proposedPlan": "proposed plan",
+    "planApproved": "Plan approved",
+    "sentBackWithFeedback": "Sent back with feedback",
+    "retry": "Retry",
+    "putBackTheWayItWas": "Okay — put back the way it was.",
+    "forgotten": "Okay — forgotten.",
+    "updatedWhatIRemember": "I've updated what I remember",
+    "illRememberThat": "I'll remember that",
+    "undo": "Undo",
+    "assistantLabel": "assistant"
+  },
+
+  "skills": {
+    "confirmation": "— the worker can now use it in every conversation.",
+    "offNote": "turned off everywhere. If a conversation already used it, start a new one for a completely clean slate.",
+    "deleteNote": "removed. If a conversation already used it, start a new one for a completely clean slate.",
+    "somethingWentWrong": "Something went wrong.",
+    "skillFallback": "Skill",
+    "title": "Skills",
+    "subtitle": "Reusable instructions the worker can follow in every conversation. Off here means off everywhere.",
+    "addSkill": "Add skill",
+    "writeItMyself": "Write it myself",
+    "writeItMyselfBlurb": "A name, a description, and the instructions",
+    "importAFile": "Import a file",
+    "importAFileBlurb": "A .zip or SKILL.md someone shared — you review before it installs",
+    "createWithOpenWorker": "Create with OpenWorker",
+    "createWithOpenWorkerBlurb": "Starts a conversation — the worker builds it and asks before adding it to your skills",
+    "uploadArchive": "Upload a skill archive",
+    "reviewBeforeInstalling": "Review before installing",
+    "readInstructionsNote": "Read the instructions — installing a skill means the worker will follow them.",
+    "noDescription": "no description",
+    "bundledFiles": "Bundled files: {{files}}",
+    "installSkill": "Install skill",
+    "newSkill": "New skill",
+    "editName": "Edit {{name}}",
+    "name": "Name",
+    "description": "Description",
+    "descriptionPlaceholder": "One line the worker uses to decide when this applies",
+    "instructions": "Instructions",
+    "saveSkill": "Save skill",
+    "noSkillsPrefix": "No skills yet —",
+    "noSkillsSuffix": "teaches your worker its first one, like “prepare my Monday status report”.",
+    "showFolder": "Show folder",
+    "fileCountOne": "{{n}} file",
+    "fileCountOther": "{{n}} files",
+    "edit": "Edit",
+    "deleteName": "Delete {{name}}",
+    "confirmDelete": "Confirm delete",
+    "nameEnabled": "{{name}} enabled",
+    "on": "On"
+  },
+
+  "memory": {
+    "enabledMsg": "Details you share from future conversations will be remembered, so I can be more helpful over time.",
+    "disabledMsg": "I'll stop remembering new things about you. What I already know is kept and still used — delete anything below you'd rather I forget.",
+    "confirmWipeAll": "Delete everything that's been remembered about you?\n\nThis can't be undone. Conversations you already have open still know what they knew — new conversations start with a clean slate.",
+    "wipedAllMsg": "Everything I remembered has been deleted. New conversations start fresh; ones you already have open still know what they knew when they started.",
+    "title": "Memory",
+    "subtitle": "Your coworkers can remember useful things about you between conversations. Everything they know is listed here.",
+    "rememberToggleTitle": "Remember new things about you",
+    "rememberNewThings": "Remember new things about me",
+    "rememberNewThingsBody": "Lasting preferences you mention in chat get saved and used in future conversations — you'll see a small note each time, with one-tap Undo. Turning this off stops new saves; anything already below is still used until you delete it.",
+    "whatIveLearned": "What I've learned about you",
+    "forgetEverything": "Forget everything…",
+    "savedAutomaticallyNote": "Saved automatically from your conversations. Fix anything that's wrong — or delete it. Edits and deletions apply to new conversations; ones you already have open keep what they knew when they started.",
+    "nothingYet": "Nothing yet. When you mention a lasting preference in chat — or say \"remember that…\" — it will show up here.",
+    "yourInstructions": "Your instructions",
+    "yourInstructionsHelp": "Your coworkers follow these in every conversation.",
+    "userRulesPlaceholder": "I use a screen reader — no tables, describe any image\nUse DD-MM-YYYY for dates",
+    "savedAppliesNote": "Saved — applies to new conversations. Ones you already have open keep the instructions they started with.",
+    "fixThis": "Fix this",
+    "deleteThisMemory": "Delete this memory"
+  },
+
+  "modelChecklist": {
+    "modelFamily": "Model family",
+    "addAnotherModel": "Add another model…",
+    "families": {
+      "claude": "Claude family",
+      "other": "Other models",
+      "gemini": "Gemini family",
+      "openweight": "Open-weight"
+    }
+  },
+
+  "sessionIntro": {
+    "folderPrompt": "Analyze the files in this folder and summarize what matters.",
+    "hubspotPrompt": "Create a report on my recent HubSpot leads: sources, stages, and who needs follow-up.",
+    "ghSlackPrompt": "Set up a weekly progress report: summarize activity in my GitHub repos and post it to Slack every Friday morning.",
+    "greeting": "What should we produce?",
+    "lede": "Pick a task to start — I'll do the work and save the result. Or just type what you need below.",
+    "analyzeFiles": "Analyze the files in a directory",
+    "analyzeFilesSub": "I'll read them and summarize what matters",
+    "pickAFolder": "Pick a folder →",
+    "hubspotTitle": "Create a report from my HubSpot leads",
+    "hubspotSub": "Sources, stages, and who needs follow-up",
+    "start": "Start →",
+    "configure": "Configure ›",
+    "ghSlackTitle": "Automate a weekly GitHub progress report to Slack",
+    "ghSlackSub": "Repo activity, summarized and posted every Friday"
+  },
+
+  "folderGate": {
+    "couldNotOpen": "could not open that folder",
+    "newProject": "New project",
+    "chooseProjectFolder": "Choose a project folder",
+    "pickOrEnterPath": "Pick a folder or enter a path. If the path doesn't exist, it will be created.",
+    "needsWorkspace": "This coworker needs a workspace to read, edit, and run in.",
+    "pickAFolder": "Pick a folder",
+    "browseEllipsis": "Browse…",
+    "create": "Create",
+    "open": "Open"
+  },
+
+  "rootRow": {
+    "temporarySpace": "Temporary space",
+    "main": "main",
+    "missing": "missing",
+    "mainAlwaysRw": "The main workspace is always read-write",
+    "toggleAccess": "Toggle read-only / read-write",
+    "readWrite": "Read-write",
+    "readOnly": "Read-only"
+  },
+
+  "addFolder": {
+    "giveAccessToFolder": "Give access to a folder",
+    "allowWritesTitle": "Off = read-only. Tick to let the agent write here.",
+    "allowWrites": "Allow writes"
+  },
+
+  "workspaceTrust": {
+    "couldNotSave": "Could not save workspace trust.",
+    "title": "Trust this workspace’s commands?",
+    "body": "This project asks OpenWorker to run the commands below without individual approval. Trust applies to future configuration changes at this exact folder until you revoke it in Settings.",
+    "keepAsking": "Keep asking",
+    "trustWorkspace": "Trust workspace"
+  },
+
+  "updateBanner": {
+    "updateAvailable": "Update available",
+    "readyToInstall": "OpenWorker v{{version}} is ready to install.",
+    "couldNotInstall": "The update couldn't be installed — it will be offered again next launch.",
+    "downloadingEllipsis": "Downloading…",
+    "restartToUpdate": "Restart to update",
+    "later": "Later"
+  },
+
+  "subscriptions": {
+    "channelPlaceholder": "slack:C0123 or channel link",
+    "searchingChannels": "searching your workspace’s channels…",
+    "inviteOcw": "invite @ocw to this channel in Slack so it can listen",
+    "channelsListened": "Channels this session listens to",
+    "notSubscribed": "Not subscribed to any channel."
+  },
+
+  "search": {
+    "searchChats": "Search chats",
+    "noChatsFound": "No chats found.",
+    "pinnedChats": "Pinned chats",
+    "recentChats": "Recent chats"
+  },
+
+  "integrations": {
+    "tabs": {
+      "connectors": "Connectors",
+      "mcp": "MCP servers"
+    },
+    "connectorsSub": "Apps and tools your coworkers can use. Connected ones come first.",
+    "mcpServersSub": "External tool servers (stdio or HTTP), shared across all agents."
+  },
+
+  "audit": {
+    "title": "Activity",
+    "subtitle": "Recent connector and browser tool activity. Arguments are sanitized before storage.",
+    "sessionId": "session id",
+    "connector": "connector",
+    "tool": "tool",
+    "filter": "Filter",
+    "noEventsYet": "No audit events yet.",
+    "event": "event",
+    "sessionLine": "session {{id}}",
+    "resource": "resource: {{resource}}"
+  },
+
+  "planCard": {
+    "agentProposedPlan": "The agent proposed a plan",
+    "whatShouldChange": "What should change about the plan?",
+    "back": "Back",
+    "sendFeedback": "Send feedback",
+    "requestChanges": "Request changes",
+    "approveAskPerStep": "Approve — ask per step",
+    "approveAndRun": "Approve & run"
+  },
+
+  "todoPanel": {
+    "tasks": "Tasks"
+  },
+
+  "selectMenu": {
+    "keySet": "Key set"
+  },
+
+  "markdown": {
+    "openArrow": "Open ›"
+  }
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { type CloudStatus, type Connector } from "../../api";
 import { ConnectorBadge } from "../../connectors/ConnectorIcon";
+import { useT } from "../../i18n";
 import { AddConnectionModal } from "./AddConnectionModal";
 import { FOOT, GRP, GRP_H, PILL_ACCENT, ROW, TAG_QUIET } from "./ui";
 
@@ -19,6 +20,7 @@ export function AvailableDetail({
   cloud: CloudStatus | null;
   onChanged: () => void;
 }) {
+  const t = useT();
   const [connecting, setConnecting] = useState(false);
   const [showTools, setShowTools] = useState(false);
   const tools = c.tools || [];
@@ -36,7 +38,7 @@ export function AvailableDetail({
           data-testid="available-connect"
           onClick={() => setConnecting(true)}
         >
-          Connect
+          {t("common.connect")}
         </button>
       </div>
 
@@ -44,7 +46,7 @@ export function AvailableDetail({
 
       {(c.access?.length ?? 0) > 0 && (
         <>
-          <div className={GRP_H}>Access</div>
+          <div className={GRP_H}>{t("connectors.available.access")}</div>
           <div className={GRP} data-testid="available-access">
             {c.access!.map((line) => (
               <div key={line} className={ROW + " !min-h-[36px] !py-2 text-[13px]"}>
@@ -52,15 +54,13 @@ export function AvailableDetail({
               </div>
             ))}
           </div>
-          <div className={FOOT}>
-            Keys and tokens are stored only on this computer. Disconnect anytime.
-          </div>
+          <div className={FOOT}>{t("connectors.available.keysLocalFootnote")}</div>
         </>
       )}
 
       {tools.length > 0 && (
         <>
-          <div className={GRP_H}>Tools</div>
+          <div className={GRP_H}>{t("connectors.available.tools")}</div>
           <div className={GRP}>
             <button
               className={ROW + " w-full text-left hover:bg-paper/60 text-[13px]"}
@@ -68,18 +68,20 @@ export function AvailableDetail({
               onClick={() => setShowTools((v) => !v)}
             >
               <span className="min-w-0 flex-1 text-muted">
-                {tools.length} tool{tools.length === 1 ? "" : "s"} this connector adds
+                {t(tools.length === 1 ? "connectors.available.toolsCountOne" : "connectors.available.toolsCountOther", { n: tools.length })}
               </span>
-              <span className="text-faint text-[13px] shrink-0">{showTools ? "Hide" : "View"}</span>
+              <span className="text-faint text-[13px] shrink-0">
+                {showTools ? t("common.hide") : t("connectors.available.view")}
+              </span>
             </button>
             {showTools &&
-              tools.map((t) => (
-                <div key={t.name} className={ROW + " !min-h-[38px]"}>
+              tools.map((tool) => (
+                <div key={tool.name} className={ROW + " !min-h-[38px]"}>
                   <span className="min-w-0 flex-1">
-                    <span className="text-[13px]">{t.label}</span>
-                    <span className="block text-[12px] text-muted">{t.description}</span>
+                    <span className="text-[13px]">{tool.label}</span>
+                    <span className="block text-[12px] text-muted">{tool.description}</span>
                   </span>
-                  {t.kind !== "read" && <span className={TAG_QUIET}>asks first</span>}
+                  {tool.kind !== "read" && <span className={TAG_QUIET}>{t("connectors.available.asksFirst")}</span>}
                 </div>
               ))}
           </div>

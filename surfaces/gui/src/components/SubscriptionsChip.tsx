@@ -7,6 +7,7 @@ import {
   unsubscribeChannel,
   type RecentChannel,
 } from "../api";
+import { useT } from "../i18n";
 import { Icon } from "./Icon";
 
 // A workspace roster hit for the typeahead: type a channel NAME, we resolve the
@@ -38,6 +39,7 @@ export function ChannelPicker({
   // human name (+ workspace) wherever they show the target (§25 consent line, summaries).
   onPickName?: (address: string, name: string, workspace?: string) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -84,7 +86,7 @@ export function ChannelPicker({
       return;
     }
     setSearching(true);
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const rows = await Promise.all(
         teams.map(async (tm) => {
           try {
@@ -105,7 +107,7 @@ export function ChannelPicker({
       setRoster(rows.flat().slice(0, 12));
       setSearching(false);
     }, 250);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [value, open, teams]);
 
   // Filter as the user types (name, address, or last-message text); full list on focus.
@@ -143,7 +145,7 @@ export function ChannelPicker({
       <input
         ref={inputRef}
         className="chan-input w-full"
-        placeholder="slack:C0123 or channel link"
+        placeholder={t("subscriptions.channelPlaceholder")}
         value={display}
         title={value || undefined}
         onChange={(e) => {
@@ -205,7 +207,7 @@ export function ChannelPicker({
               className="px-3 py-1.5 text-[12px] text-faint"
               data-testid="roster-searching"
             >
-              searching your workspace’s channels…
+              {t("subscriptions.searchingChannels")}
             </div>
           )}
           {/* Live workspace-roster hits: type the NAME, we resolved the id. */}
@@ -234,9 +236,7 @@ export function ChannelPicker({
                 <span className="ml-1.5 text-[11px] text-faint">{r.workspace}</span>
               )}
               {!r.is_member && (
-                <span className="block text-[11px] text-warnInk">
-                  invite @ocw to this channel in Slack so it can listen
-                </span>
+                <span className="block text-[11px] text-warnInk">{t("subscriptions.inviteOcw")}</span>
               )}
             </button>
           ))}
@@ -257,6 +257,7 @@ export function SubscriptionsChip({
   channels: string[];
   onChanged: () => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [recent, setRecent] = useState<RecentChannel[]>([]);
   const [draft, setDraft] = useState("");
@@ -288,23 +289,23 @@ export function SubscriptionsChip({
     <div className="sub-chip-wrap" ref={ref}>
       <button
         className={"wschip sub-chip" + (open ? " active" : "")}
-        title="Channels this session listens to"
+        title={t("subscriptions.channelsListened")}
         onClick={() => setOpen((v) => !v)}
       >
         <Icon name="plug" size={12} /> {channels.length || "+"}
       </button>
       {open && (
         <div className="sub-pop" onMouseDown={(e) => e.stopPropagation()}>
-          <div className="sub-pop-head">Channels this session listens to</div>
+          <div className="sub-pop-head">{t("subscriptions.channelsListened")}</div>
           {channels.length === 0 ? (
-            <div className="dim sub-pop-empty">Not subscribed to any channel.</div>
+            <div className="dim sub-pop-empty">{t("subscriptions.notSubscribed")}</div>
           ) : (
             channels.map((c) => {
               const nm = recent.find((r) => r.channel === c)?.name;
               return (
               <div className="sub-pop-row" key={c}>
                 <span className="sub-pop-chan" title={c}>{nm ? `#${nm}` : c}</span>
-                <button className="sub-pop-x" title="Unsubscribe" onClick={() => remove(c)}>
+                <button className="sub-pop-x" title={t("connectors.slack.unsubscribe")} onClick={() => remove(c)}>
                   ×
                 </button>
               </div>
@@ -314,7 +315,7 @@ export function SubscriptionsChip({
           <div className="sub-pop-add">
             <ChannelPicker value={draft} onChange={setDraft} recent={recent} onSubmit={add} />
             <button className="btn-primary sm" disabled={!draft.trim()} onClick={add}>
-              Add
+              {t("manage.mcp.addButton")}
             </button>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
   type RecentChannel,
 } from "../api";
 import { ConnectorBadge } from "../connectors/ConnectorIcon";
+import { useT } from "../i18n";
 import { ChannelPicker } from "./SubscriptionsChip";
 import { SelectMenu } from "./SelectMenu";
 
@@ -22,16 +23,17 @@ import { SelectMenu } from "./SelectMenu";
 // The `ob-*` testids moved here with the machinery.
 
 // "When" = day choice × free time (owner call 2026-07-11); the cron assembles from the two.
+// `label` is the automations.days.<key> i18n key — resolved at render time.
 const DAYS: Record<string, { label: string; dow: string }> = {
-  mon: { label: "Mondays", dow: "1" },
-  tue: { label: "Tuesdays", dow: "2" },
-  wed: { label: "Wednesdays", dow: "3" },
-  thu: { label: "Thursdays", dow: "4" },
-  fri: { label: "Fridays", dow: "5" },
-  sat: { label: "Saturdays", dow: "6" },
-  sun: { label: "Sundays", dow: "0" },
-  weekdays: { label: "Weekdays", dow: "1-5" },
-  daily: { label: "Every day", dow: "*" },
+  mon: { label: "mon", dow: "1" },
+  tue: { label: "tue", dow: "2" },
+  wed: { label: "wed", dow: "3" },
+  thu: { label: "thu", dow: "4" },
+  fri: { label: "fri", dow: "5" },
+  sat: { label: "sat", dow: "6" },
+  sun: { label: "sun", dow: "0" },
+  weekdays: { label: "weekdays", dow: "1-5" },
+  daily: { label: "daily", dow: "*" },
 };
 // §30 connect-state spinner (the app has no other spinner — waits elsewhere are label swaps).
 // Exported for Onboarding page 2's sign-in button (same states, same look).
@@ -160,8 +162,12 @@ export function AutomationQuickstart({
     permissions?: { tool: string; target: string; access: "read" | "write" }[];
   }) => void;
 }) {
+  const t = useT();
+  // Template copy (title/blurb/cadence/why) lives in automations.templates.<key>.* — the
+  // instructions() prompt text is NOT translated (it's sent to the model, not displayed).
+  const tt = (key: string, suffix: string) => t(`automations.templates.${key}.${suffix}`);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
-  const picked = TEMPLATES.find((t) => t.key === pickedKey) || null;
+  const picked = TEMPLATES.find((tpl) => tpl.key === pickedKey) || null;
 
   const [connectors, setConnectors] = useState<Connector[]>([]);
   const [cloud, setCloud] = useState<CloudStatus | null>(null);
@@ -225,10 +231,10 @@ export function AutomationQuickstart({
     if (pickedKey) cfgRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [pickedKey]);
 
-  const pick = (t: QuickTemplate) => {
-    setPickedKey(t.key);
-    setDay(t.day);
-    setTime(t.time);
+  const pick = (tpl: QuickTemplate) => {
+    setPickedKey(tpl.key);
+    setDay(tpl.day);
+    setTime(tpl.time);
     setConsent(true);
     setConnFlow(null);
   };
@@ -291,12 +297,14 @@ export function AutomationQuickstart({
   };
 
   const gateHint = !allConnected
-    ? `Connect ${picked?.conns
-        .filter((c) => !connState(c.name)?.connected)
-        .map((c) => connState(c.name)?.title || c.name)
-        .join(" and ")} to continue`
+    ? t("automations.gate.connectToContinue", {
+        names: picked?.conns
+          .filter((c) => !connState(c.name)?.connected)
+          .map((c) => connState(c.name)?.title || c.name)
+          .join(t("automations.gate.and")),
+      })
     : picked?.needsChannel && !channel
-      ? "Pick a channel to post to first"
+      ? t("automations.gate.pickChannelFirst")
       : "";
 
   const label = "block text-[12px] text-muted mt-3 mb-1";
@@ -306,33 +314,33 @@ export function AutomationQuickstart({
   return (
     <div className="mb-4">
       <div className="text-[11px] uppercase tracking-[0.05em] text-faint mb-2.5">
-        Start from a template
+        {t("automations.startFromTemplate")}
       </div>
       {/* Equal-height cards (owner ask 2026-07-12): 1fr rows + h-full — <button> grid items
           don't stretch like divs. */}
       <div className="grid grid-cols-3 auto-rows-fr gap-3">
-        {TEMPLATES.map((t) => (
+        {TEMPLATES.map((tpl) => (
           <button
-            key={t.key}
-            data-testid={`qs-template-${t.key}`}
+            key={tpl.key}
+            data-testid={`qs-template-${tpl.key}`}
             className={
               "h-full text-left rounded-xl2 border bg-panel p-4 flex flex-col gap-1.5 " +
-              (pickedKey === t.key
+              (pickedKey === tpl.key
                 ? "border-accent ring-2 ring-accentSoft"
                 : "border-line hover:border-lineStrong")
             }
-            onClick={() => pick(t)}
+            onClick={() => pick(tpl)}
           >
-            <span className="text-[13.5px] font-semibold">{t.title}</span>
-            <span className="text-[12px] text-muted leading-relaxed flex-1">{t.blurb}</span>
+            <span className="text-[13.5px] font-semibold">{tt(tpl.key, "title")}</span>
+            <span className="text-[12px] text-muted leading-relaxed flex-1">{tt(tpl.key, "blurb")}</span>
             <span className="flex items-center gap-1.5 mt-1">
-              {t.conns.map((c) => {
+              {tpl.conns.map((c) => {
                 const cs = connState(c.name);
                 const on = !!cs?.connected;
                 return (
                   <span
                     key={c.name}
-                    title={`${cs?.title || c.name} — ${on ? "connected" : "not connected yet"}`}
+                    title={`${cs?.title || c.name} — ${on ? t("automations.connected") : t("automations.notConnectedYet")}`}
                     style={on ? undefined : { filter: "grayscale(1)", opacity: 0.55 }}
                   >
                     {cs ? (
@@ -344,7 +352,9 @@ export function AutomationQuickstart({
                 );
               })}
               <span className="text-[11px] text-faint ml-0.5">
-                {t.conns.length === 0 ? `No connections needed · ${t.cadence}` : t.cadence}
+                {tpl.conns.length === 0
+                  ? t("automations.noConnectionsNeeded", { cadence: tt(tpl.key, "cadence") })
+                  : tt(tpl.key, "cadence")}
               </span>
             </span>
           </button>
@@ -360,15 +370,15 @@ export function AutomationQuickstart({
           {/* §30: the card names its template — without this it starts abruptly after the grid. */}
           <div className="flex items-baseline gap-2 pb-2.5 mb-1 border-b border-line">
             <span className="text-[11px] uppercase tracking-[0.05em] text-accent font-semibold">
-              Set up
+              {t("automations.setUp")}
             </span>
-            <span className="text-[14px] font-semibold">{picked.title}</span>
+            <span className="text-[14px] font-semibold">{tt(picked.key, "title")}</span>
             <span className="ml-auto text-[12px] text-faint max-sm:hidden">
-              {picked.conns.length ? "Connections, delivery & schedule" : "Delivery & schedule"} ·{" "}
-              {picked.cadence}
+              {picked.conns.length ? t("automations.connectionsDeliverySchedule") : t("automations.deliverySchedule")} ·{" "}
+              {tt(picked.key, "cadence")}
             </span>
           </div>
-          {picked.conns.map(({ name, why }) => {
+          {picked.conns.map(({ name }) => {
             const c = connState(name);
             const flow = connFlow?.name === name ? connFlow : null;
             return (
@@ -377,16 +387,16 @@ export function AutomationQuickstart({
                   {c && <ConnectorBadge connector={c} size={26} title={c.title} />}
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13.5px] font-medium">{c?.title || name}</span>
-                    <span className="block text-[11.5px] text-faint">{why}</span>
+                    <span className="block text-[11.5px] text-faint">{tt(picked.key, `why.${name}`)}</span>
                   </span>
                   {c?.connected ? (
-                    <span className="text-[12.5px] text-ok">✓ Connected</span>
+                    <span className="text-[12.5px] text-ok">{t("automations.connectedCheck")}</span>
                   ) : flow ? (
                     <span className="inline-flex items-center gap-2 text-[12px] text-muted">
                       <Spinner />
                       {flow.phase === "opening"
-                        ? "Opening browser…"
-                        : `Waiting for ${c?.title || name}…`}
+                        ? t("automations.openingBrowser")
+                        : t("automations.waitingFor", { name: c?.title || name })}
                     </span>
                   ) : (
                     <button
@@ -394,7 +404,7 @@ export function AutomationQuickstart({
                       onClick={() => startConnect(name)}
                       data-testid={`ob-connect-${name}`}
                     >
-                      Connect
+                      {t("common.connect")}
                     </button>
                   )}
                 </div>
@@ -408,16 +418,16 @@ export function AutomationQuickstart({
                     <span>↗</span>
                     <span className="flex-1 min-w-0">
                       <b className="text-ink font-medium">
-                        Finish connecting {c?.title || name} in your browser.
+                        {t("automations.finishConnecting", { name: c?.title || name })}
                       </b>{" "}
-                      Approve it there, then come back — this page updates by itself.
+                      {t("automations.approveThenComeBack")}
                     </span>
                     <button
                       className="text-faint underline hover:text-muted shrink-0"
                       onClick={() => setConnFlow(null)}
                       data-testid="ob-connect-cancel"
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                   </div>
                 )}
@@ -431,25 +441,25 @@ export function AutomationQuickstart({
               data-testid="ob-cloudpane"
             >
               <span className="block text-[13px] text-ink font-medium">
-                One sign-in unlocks every one-click connection
+                {t("automations.oneSignInUnlocks")}
               </span>
-              Connections are brokered by OpenWorker Cloud — your tokens stay on this computer.
+              {t("automations.brokeredByCloud")}
               <div className="flex items-center gap-3 mt-2">
                 {signinPhase ? (
                   <>
                     <span className="inline-flex items-center gap-2 text-[12px]">
                       <Spinner />
-                      {signinPhase === "opening" ? "Opening browser…" : "Waiting for sign-in…"}
+                      {signinPhase === "opening" ? t("automations.openingBrowser") : t("automations.waitingForSignIn")}
                     </span>
                     {signinPhase === "waiting" && (
                       <span className="text-[11.5px] text-faint">
-                        Finish signing in in your browser — this page updates by itself.{" "}
+                        {t("automations.finishSignInBrowser")}{" "}
                         <button
                           className="underline hover:text-muted"
                           onClick={cancelSignin}
                           data-testid="ob-signin-cancel"
                         >
-                          Cancel
+                          {t("common.cancel")}
                         </button>
                       </span>
                     )}
@@ -460,7 +470,7 @@ export function AutomationQuickstart({
                     onClick={signInThenConnect}
                     data-testid="ob-cloud-signin"
                   >
-                    Sign in to OpenWorker Cloud
+                    {t("sidebar.account.signInCloud")}
                   </button>
                 )}
               </div>
@@ -471,10 +481,10 @@ export function AutomationQuickstart({
             <div className={picked.conns.length ? "bg-paper rounded-xl px-4 py-3.5 mt-3" : ""} data-testid="ob-recipe">
               {picked.needsRepo && (
                 <>
-                  <label className={label}>Repository</label>
+                  <label className={label}>{t("automations.repository")}</label>
                   <input
                     className={input}
-                    placeholder="owner/repo"
+                    placeholder={t("automations.repoPlaceholder")}
                     value={repo}
                     onChange={(e) => setRepo(e.target.value)}
                     data-testid="ob-repo"
@@ -483,7 +493,7 @@ export function AutomationQuickstart({
               )}
               {picked.needsChannel && (
                 <>
-                  <label className={label}>Post to channel</label>
+                  <label className={label}>{t("automations.postToChannel")}</label>
                   <div data-testid="ob-channel">
                     <ChannelPicker
                       value={channel}
@@ -494,38 +504,36 @@ export function AutomationQuickstart({
                       }
                     />
                   </div>
-                  <p className="text-[11px] text-warnInk mt-1">
-                    The bot must be a member of the channel — invite @OpenWorker in Slack if it isn't.
-                  </p>
+                  <p className="text-[11px] text-warnInk mt-1">{t("automations.botMustBeMember")}</p>
                 </>
               )}
-              <label className={label}>When</label>
+              <label className={label}>{t("automations.when")}</label>
               <div className="flex gap-2">
                 <div className="flex-1 min-w-0">
                   <SelectMenu
-                    ariaLabel="Day"
+                    ariaLabel={t("automations.day")}
                     value={day}
-                    options={Object.entries(DAYS).map(([k, v]) => ({ value: k, label: v.label }))}
+                    options={Object.entries(DAYS).map(([k, v]) => ({ value: k, label: t(`automations.days.${v.label}`) }))}
                     onChange={setDay}
                   />
                 </div>
                 <input
                   className="w-28 px-3 py-2 rounded-lg border border-line bg-panel text-[13.5px] outline-none focus:border-accent"
                   type="time"
-                  aria-label="Time"
+                  aria-label={t("automations.time")}
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                 />
               </div>
               {picked.deliver && (
                 <>
-                  <label className={label}>Deliver to</label>
+                  <label className={label}>{t("automations.deliverTo")}</label>
                   <SelectMenu
-                    ariaLabel="Deliver to"
+                    ariaLabel={t("automations.deliverTo")}
                     value={deliver}
                     options={[
-                      { value: "app", label: "In the app" },
-                      { value: "slack", label: "Slack DM (connect Slack later)" },
+                      { value: "app", label: t("automations.inTheApp") },
+                      { value: "slack", label: t("automations.slackDm") },
                     ]}
                     onChange={(v) => setDeliver(v as "app" | "slack")}
                   />
@@ -541,19 +549,16 @@ export function AutomationQuickstart({
                     data-testid="ob-consent"
                   />
                   <span>
-                    Allow this automation to post its digest to{" "}
+                    {t("automations.allowPostPrefix")}{" "}
                     <b className="text-ink" title={channel || undefined}>
-                      {channelLabel || "the channel"}
+                      {channelLabel || t("automations.theChannel")}
                       {channelWorkspace ? ` (${channelWorkspace})` : ""}
                     </b>{" "}
-                    without asking each time. Anything else still asks first.
+                    {t("automations.allowPostSuffix")}
                   </span>
                 </label>
               ) : picked.conns.length > 0 ? (
-                <p className="text-[12.5px] text-muted mt-3">
-                  This automation only <b className="text-ink">reads</b> on schedule — reading
-                  never needs approval.
-                </p>
+                <p className="text-[12.5px] text-muted mt-3">{t("automations.readOnlyNote")}</p>
               ) : null}
             </div>
           )}
@@ -563,7 +568,7 @@ export function AutomationQuickstart({
               className="text-[12.5px] text-faint hover:text-muted"
               onClick={() => setPickedKey(null)}
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             {/* A silently-disabled primary reads as a bug — always name the missing piece. */}
             {gateHint && (
@@ -580,7 +585,7 @@ export function AutomationQuickstart({
               onClick={create}
               data-testid="ob-create"
             >
-              {busy ? "Creating…" : "Create automation"}
+              {busy ? t("automations.creating") : t("automations.createAutomation")}
             </button>
           </div>
         </div>
